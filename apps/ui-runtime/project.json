@@ -1,0 +1,60 @@
+{
+  "name": "ui-runtime",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "root": "apps/ui-runtime",
+  "sourceRoot": "apps/ui-runtime/src",
+  "projectType": "application",
+  "tags": [
+    "type:app"
+  ],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p apps/ui-runtime/tsconfig.app.json"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"apps/ui-runtime/src/**/*.{ts,html}\" --max-warnings=0"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ng build ui-runtime",
+        "outputPath": "dist/apps/ui-runtime",
+        "forwardAllArgs": false
+      },
+      "defaultConfiguration": "production",
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "configurations": {
+        "production": {
+          "command": "ng build ui-runtime --configuration production",
+          "outputPath": "dist/apps/ui-runtime"
+        },
+        "development": {
+          "command": "ng build ui-runtime --configuration development",
+          "outputPath": "dist/dev/ui-runtime"
+        },
+        "pages": {
+          "command": "ng build ui-runtime --configuration pages",
+          "outputPath": "dist/apps/ui-runtime"
+        }
+      }
+    },
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ng serve ui-runtime"
+      },
+      "continuous": true
+    }
+  },
+  "implicitDependencies": [
+    "lib-ui"
+  ]
+}

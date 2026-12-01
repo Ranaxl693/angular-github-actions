@@ -149,6 +149,7 @@ jobs:
               'host': Path('dist/angular-github-actions/browser'),
               'mfe1': Path('dist/apps/mfe1/browser'),
               'mfe2': Path('dist/apps/mfe2/browser'),
+              'ui-runtime': Path('dist/apps/ui-runtime/browser'),
           }
           apps = [name for name in outputs if name in affected]
           staging = Path('dist/affected-pages')
@@ -279,7 +280,7 @@ jobs:
               shutil.copytree(target, assembled)
           else:
               raise RuntimeError('No deployed host for this environment. Deploy a full host + mfe1 + mfe2 build first.')
-          for remote in ('mfe1', 'mfe2'):
+          for remote in ('mfe1', 'mfe2', 'ui-runtime'):
               source = artifact / remote
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -295,7 +296,7 @@ jobs:
               (assembled / route).mkdir(exist_ok=True)
               (assembled / route / 'index.html').write_text(index.replace('<base href="./">', '<base href="../">'))
           import json
-          manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
+          manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2', 'ui-runtime')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
           if target.exists():
               shutil.rmtree(target)
@@ -428,7 +429,7 @@ jobs:
               shutil.copytree(target, assembled)
           else:
               raise RuntimeError('No deployed host for this environment. Deploy a full host + mfe1 + mfe2 build first.')
-          for remote in ('mfe1', 'mfe2'):
+          for remote in ('mfe1', 'mfe2', 'ui-runtime'):
               source = artifact / remote
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -444,7 +445,7 @@ jobs:
               (assembled / route).mkdir(exist_ok=True)
               (assembled / route / 'index.html').write_text(index.replace('<base href="./">', '<base href="../">'))
           import json
-          manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
+          manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2', 'ui-runtime')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
           if target.exists():
               shutil.rmtree(target)
@@ -577,7 +578,7 @@ jobs:
               shutil.copytree(target, assembled)
           else:
               raise RuntimeError('No deployed host for this environment. Deploy a full host + mfe1 + mfe2 build first.')
-          for remote in ('mfe1', 'mfe2'):
+          for remote in ('mfe1', 'mfe2', 'ui-runtime'):
               source = artifact / remote
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -593,7 +594,7 @@ jobs:
               (assembled / route).mkdir(exist_ok=True)
               (assembled / route / 'index.html').write_text(index.replace('<base href="./">', '<base href="../">'))
           import json
-          manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
+          manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2', 'ui-runtime')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
           if target.exists():
               shutil.rmtree(target)
@@ -726,7 +727,7 @@ jobs:
               shutil.copytree(target, assembled)
           else:
               raise RuntimeError('No deployed host for this environment. Deploy a full host + mfe1 + mfe2 build first.')
-          for remote in ('mfe1', 'mfe2'):
+          for remote in ('mfe1', 'mfe2', 'ui-runtime'):
               source = artifact / remote
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -742,7 +743,7 @@ jobs:
               (assembled / route).mkdir(exist_ok=True)
               (assembled / route / 'index.html').write_text(index.replace('<base href="./">', '<base href="../">'))
           import json
-          manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
+          manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2', 'ui-runtime')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
           if target.exists():
               shutil.rmtree(target)

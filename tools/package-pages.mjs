@@ -12,7 +12,7 @@ for (const route of ['mfe1', 'mfe2']) {
     index.replace('<base href="./">', '<base href="../">'),
   );
 }
-for (const remote of ['mfe1', 'mfe2']) {
+for (const remote of ['mfe1', 'mfe2', 'ui-runtime']) {
   const source = resolve(`dist/apps/${remote}/browser`);
   await readFile(`${source}/remoteEntry.json`);
   await mkdir(`${host}/remotes`, { recursive: true });
@@ -20,4 +20,4 @@ for (const remote of ['mfe1', 'mfe2']) {
   manifest[remote] = `./remotes/${remote}/remoteEntry.json`;
 }
 await writeFile(`${host}/federation.manifest.json`, JSON.stringify(manifest, null, 2) + '\n');
-console.log('Packaged host, mfe1 and mfe2 for a relative-path Pages deployment.');
+console.log('Packaged host, mfe1, mfe2 and ui-runtime for a relative-path Pages deployment.');

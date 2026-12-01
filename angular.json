@@ -31,9 +31,13 @@
                 "input": "apps/host/public"
               }
             ],
-            "styles": ["apps/host/src/styles.css"],
+            "styles": [
+              "apps/host/src/styles.css"
+            ],
             "outputPath": "dist/angular-github-actions",
-            "polyfills": ["es-module-shims"]
+            "polyfills": [
+              "es-module-shims"
+            ]
           },
           "configurations": {
             "production": {
@@ -195,8 +199,12 @@
                 "input": "apps/mfe1/public"
               }
             ],
-            "styles": ["apps/mfe1/src/styles.css"],
-            "polyfills": ["es-module-shims"],
+            "styles": [
+              "apps/mfe1/src/styles.css"
+            ],
+            "polyfills": [
+              "es-module-shims"
+            ],
             "outputPath": "dist/apps/mfe1"
           },
           "configurations": {
@@ -313,8 +321,12 @@
                 "input": "apps/mfe2/public"
               }
             ],
-            "styles": ["apps/mfe2/src/styles.css"],
-            "polyfills": ["es-module-shims"],
+            "styles": [
+              "apps/mfe2/src/styles.css"
+            ],
+            "polyfills": [
+              "es-module-shims"
+            ],
             "outputPath": "dist/apps/mfe2"
           },
           "configurations": {
@@ -430,6 +442,121 @@
           "options": {
             "buildTarget": "host:esbuild:development",
             "tsConfig": "libs/lib-ui/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "ui-runtime": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/ui-runtime",
+      "sourceRoot": "apps/ui-runtime/src",
+      "prefix": "app",
+      "architect": {
+        "esbuild": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/ui-runtime/src/main.ts",
+            "tsConfig": "apps/ui-runtime/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "apps/ui-runtime/public"
+              }
+            ],
+            "styles": [
+              "apps/ui-runtime/src/styles.css"
+            ],
+            "polyfills": [
+              "es-module-shims"
+            ],
+            "outputPath": "dist/apps/ui-runtime"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "outputPath": "dist/dev/ui-runtime"
+            },
+            "pages": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "baseHref": "./"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "cacheExternalArtifacts": true,
+            "tsConfig": "apps/ui-runtime/tsconfig.federation.json"
+          },
+          "configurations": {
+            "production": {
+              "target": "ui-runtime:esbuild:production"
+            },
+            "development": {
+              "target": "ui-runtime:esbuild:development"
+            },
+            "pages": {
+              "target": "ui-runtime:esbuild:pages"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve-original": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "ui-runtime:esbuild:production"
+            },
+            "development": {
+              "buildTarget": "ui-runtime:esbuild:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4203
+          }
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "ui-runtime:serve-original:development",
+            "tsConfig": "apps/ui-runtime/tsconfig.federation.json",
+            "rebuildDelay": 500,
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "port": 0
           }
         }
       }

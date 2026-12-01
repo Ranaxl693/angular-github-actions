@@ -3,13 +3,13 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "nx run-many -t serve --projects=host,mfe1,mfe2 --parallel=3 --outputStyle=static",
-    "build": "nx run-many -t build --projects=host,mfe1,mfe2 --outputStyle=static",
+    "start": "nx run-many -t serve --projects=host,mfe1,mfe2,ui-runtime --parallel=4 --outputStyle=static",
+    "build": "nx run-many -t build --projects=host,mfe1,mfe2,ui-runtime --outputStyle=static",
     "watch": "ng build host --configuration development --watch",
     "typecheck": "nx run-many -t typecheck --all --outputStyle=static",
     "lint": "nx run-many -t lint --all --outputStyle=static",
     "test:ci": "nx run-many -t test --all",
-    "build:pages": "nx run-many -t build --projects=host,mfe1,mfe2 --configuration pages --outputStyle=static && node tools/package-pages.mjs",
+    "build:pages": "nx run-many -t build --projects=host,mfe1,mfe2,ui-runtime --configuration pages --outputStyle=static && node tools/package-pages.mjs",
     "graph": "nx graph",
     "e2e": "playwright test",
     "preview:pages": "node tools/preview-pages.mjs",
@@ -17,7 +17,9 @@
     "typecheck:affected": "bash -c 'set -euo pipefail; set -x; npx nx affected -t typecheck --base=\"$NX_BASE\" --head=\"$NX_HEAD\" --outputStyle=static'",
     "lint:affected": "bash -c 'set -euo pipefail; set -x; npx nx affected -t lint --base=\"$NX_BASE\" --head=\"$NX_HEAD\" --outputStyle=static'",
     "test:affected": "bash -c 'set -euo pipefail; set -x; npx nx affected -t test --base=\"$NX_BASE\" --head=\"$NX_HEAD\" --outputStyle=static'",
-    "build:affected": "bash -c 'set -euo pipefail; set -x; npx nx affected -t build --base=\"$NX_BASE\" --head=\"$NX_HEAD\" --configuration=pages --outputStyle=static'"
+    "build:affected": "bash -c 'set -euo pipefail; set -x; npx nx affected -t build --base=\"$NX_BASE\" --head=\"$NX_HEAD\" --configuration=pages --outputStyle=static'",
+    "build:ui-runtime": "nx run ui-runtime:build:pages --skip-nx-cache",
+    "release:ui-runtime": "node tools/release-ui-runtime.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.1",
