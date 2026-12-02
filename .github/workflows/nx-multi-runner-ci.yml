@@ -271,7 +271,7 @@ jobs:
               shutil.copytree(target, assembled)
           else:
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
-          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
+          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -280,6 +280,35 @@ jobs:
                   shutil.copytree(source, destination)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+
+          # Keep legacy root files and immutable release directories for active sessions.
+          # SHA identifies the built revision; run and attempt distinguish rebuilt artifacts.
+          import re
+          ui_root = assembled / 'remotes' / 'lib-ui'
+          ui_source = artifact / 'lib-ui-remote'
+          active = ui_root / 'active-release.txt'
+          if ui_source.is_dir():
+              release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
+              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
+                  raise RuntimeError('Invalid UI release ID')
+              destination = ui_root / 'releases' / release
+              if not (ui_source / 'remoteEntry.json').is_file():
+                  raise RuntimeError('UI artifact missing remoteEntry.json')
+              if destination.exists():
+                  raise RuntimeError(f'UI release already exists: {release}')
+              shutil.copytree(ui_source, destination)
+              active.write_text(release + '\n')
+          if active.is_file():
+              release = active.read_text().strip()
+              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
+                  raise RuntimeError('Invalid saved UI release ID')
+              ui_entry = f'releases/{release}/remoteEntry.json'
+          else:
+              # Existing unversioned deployment remains usable until first UI release.
+              ui_entry = 'remoteEntry.json'
+          if not (ui_root / ui_entry).is_file():
+              raise RuntimeError('Missing active lib-ui remoteEntry.json')
+          print(f'Active UI entry: {ui_entry}')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
               raise RuntimeError('Host must be built with --base-href ./')
@@ -290,10 +319,10 @@ jobs:
           manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
           (assembled / 'ui-federation.manifest.json').write_text(
-              json.dumps({'lib-ui': './remotes/lib-ui/remoteEntry.json'}, indent=2) + '\n')
+              json.dumps({'lib-ui': f'./remotes/lib-ui/{ui_entry}'}, indent=2) + '\n')
           for remote in ('mfe1', 'mfe2'):
               (assembled / 'remotes' / remote / 'ui-federation.manifest.json').write_text(
-                  json.dumps({'lib-ui': '../lib-ui/remoteEntry.json'}, indent=2) + '\n')
+                  json.dumps({'lib-ui': f'../lib-ui/{ui_entry}'}, indent=2) + '\n')
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(assembled, target)
@@ -425,7 +454,7 @@ jobs:
               shutil.copytree(target, assembled)
           else:
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
-          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
+          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -434,6 +463,35 @@ jobs:
                   shutil.copytree(source, destination)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+
+          # Keep legacy root files and immutable release directories for active sessions.
+          # SHA identifies the built revision; run and attempt distinguish rebuilt artifacts.
+          import re
+          ui_root = assembled / 'remotes' / 'lib-ui'
+          ui_source = artifact / 'lib-ui-remote'
+          active = ui_root / 'active-release.txt'
+          if ui_source.is_dir():
+              release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
+              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
+                  raise RuntimeError('Invalid UI release ID')
+              destination = ui_root / 'releases' / release
+              if not (ui_source / 'remoteEntry.json').is_file():
+                  raise RuntimeError('UI artifact missing remoteEntry.json')
+              if destination.exists():
+                  raise RuntimeError(f'UI release already exists: {release}')
+              shutil.copytree(ui_source, destination)
+              active.write_text(release + '\n')
+          if active.is_file():
+              release = active.read_text().strip()
+              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
+                  raise RuntimeError('Invalid saved UI release ID')
+              ui_entry = f'releases/{release}/remoteEntry.json'
+          else:
+              # Existing unversioned deployment remains usable until first UI release.
+              ui_entry = 'remoteEntry.json'
+          if not (ui_root / ui_entry).is_file():
+              raise RuntimeError('Missing active lib-ui remoteEntry.json')
+          print(f'Active UI entry: {ui_entry}')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
               raise RuntimeError('Host must be built with --base-href ./')
@@ -444,10 +502,10 @@ jobs:
           manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
           (assembled / 'ui-federation.manifest.json').write_text(
-              json.dumps({'lib-ui': './remotes/lib-ui/remoteEntry.json'}, indent=2) + '\n')
+              json.dumps({'lib-ui': f'./remotes/lib-ui/{ui_entry}'}, indent=2) + '\n')
           for remote in ('mfe1', 'mfe2'):
               (assembled / 'remotes' / remote / 'ui-federation.manifest.json').write_text(
-                  json.dumps({'lib-ui': '../lib-ui/remoteEntry.json'}, indent=2) + '\n')
+                  json.dumps({'lib-ui': f'../lib-ui/{ui_entry}'}, indent=2) + '\n')
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(assembled, target)
@@ -579,7 +637,7 @@ jobs:
               shutil.copytree(target, assembled)
           else:
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
-          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
+          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -588,6 +646,35 @@ jobs:
                   shutil.copytree(source, destination)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+
+          # Keep legacy root files and immutable release directories for active sessions.
+          # SHA identifies the built revision; run and attempt distinguish rebuilt artifacts.
+          import re
+          ui_root = assembled / 'remotes' / 'lib-ui'
+          ui_source = artifact / 'lib-ui-remote'
+          active = ui_root / 'active-release.txt'
+          if ui_source.is_dir():
+              release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
+              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
+                  raise RuntimeError('Invalid UI release ID')
+              destination = ui_root / 'releases' / release
+              if not (ui_source / 'remoteEntry.json').is_file():
+                  raise RuntimeError('UI artifact missing remoteEntry.json')
+              if destination.exists():
+                  raise RuntimeError(f'UI release already exists: {release}')
+              shutil.copytree(ui_source, destination)
+              active.write_text(release + '\n')
+          if active.is_file():
+              release = active.read_text().strip()
+              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
+                  raise RuntimeError('Invalid saved UI release ID')
+              ui_entry = f'releases/{release}/remoteEntry.json'
+          else:
+              # Existing unversioned deployment remains usable until first UI release.
+              ui_entry = 'remoteEntry.json'
+          if not (ui_root / ui_entry).is_file():
+              raise RuntimeError('Missing active lib-ui remoteEntry.json')
+          print(f'Active UI entry: {ui_entry}')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
               raise RuntimeError('Host must be built with --base-href ./')
@@ -598,10 +685,10 @@ jobs:
           manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
           (assembled / 'ui-federation.manifest.json').write_text(
-              json.dumps({'lib-ui': './remotes/lib-ui/remoteEntry.json'}, indent=2) + '\n')
+              json.dumps({'lib-ui': f'./remotes/lib-ui/{ui_entry}'}, indent=2) + '\n')
           for remote in ('mfe1', 'mfe2'):
               (assembled / 'remotes' / remote / 'ui-federation.manifest.json').write_text(
-                  json.dumps({'lib-ui': '../lib-ui/remoteEntry.json'}, indent=2) + '\n')
+                  json.dumps({'lib-ui': f'../lib-ui/{ui_entry}'}, indent=2) + '\n')
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(assembled, target)
@@ -733,7 +820,7 @@ jobs:
               shutil.copytree(target, assembled)
           else:
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
-          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
+          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -742,6 +829,35 @@ jobs:
                   shutil.copytree(source, destination)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+
+          # Keep legacy root files and immutable release directories for active sessions.
+          # SHA identifies the built revision; run and attempt distinguish rebuilt artifacts.
+          import re
+          ui_root = assembled / 'remotes' / 'lib-ui'
+          ui_source = artifact / 'lib-ui-remote'
+          active = ui_root / 'active-release.txt'
+          if ui_source.is_dir():
+              release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
+              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
+                  raise RuntimeError('Invalid UI release ID')
+              destination = ui_root / 'releases' / release
+              if not (ui_source / 'remoteEntry.json').is_file():
+                  raise RuntimeError('UI artifact missing remoteEntry.json')
+              if destination.exists():
+                  raise RuntimeError(f'UI release already exists: {release}')
+              shutil.copytree(ui_source, destination)
+              active.write_text(release + '\n')
+          if active.is_file():
+              release = active.read_text().strip()
+              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
+                  raise RuntimeError('Invalid saved UI release ID')
+              ui_entry = f'releases/{release}/remoteEntry.json'
+          else:
+              # Existing unversioned deployment remains usable until first UI release.
+              ui_entry = 'remoteEntry.json'
+          if not (ui_root / ui_entry).is_file():
+              raise RuntimeError('Missing active lib-ui remoteEntry.json')
+          print(f'Active UI entry: {ui_entry}')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
               raise RuntimeError('Host must be built with --base-href ./')
@@ -752,10 +868,10 @@ jobs:
           manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
           (assembled / 'ui-federation.manifest.json').write_text(
-              json.dumps({'lib-ui': './remotes/lib-ui/remoteEntry.json'}, indent=2) + '\n')
+              json.dumps({'lib-ui': f'./remotes/lib-ui/{ui_entry}'}, indent=2) + '\n')
           for remote in ('mfe1', 'mfe2'):
               (assembled / 'remotes' / remote / 'ui-federation.manifest.json').write_text(
-                  json.dumps({'lib-ui': '../lib-ui/remoteEntry.json'}, indent=2) + '\n')
+                  json.dumps({'lib-ui': f'../lib-ui/{ui_entry}'}, indent=2) + '\n')
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(assembled, target)
