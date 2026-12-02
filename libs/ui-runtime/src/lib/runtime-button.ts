@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, computed, inject, input, OnInit, output, signal, Type } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, OnInit, output, signal, Type } from '@angular/core';
 import { UI_REMOTE_LOADER, type UiRemoteLoader } from './ui-remote.provider';
 
 @Component({
@@ -20,6 +20,7 @@ export class RuntimeButton implements OnInit {
   readonly loader = input<UiRemoteLoader>();
   readonly pressed = output<void>();
 
+  private readonly destroyRef = inject(DestroyRef);
   private readonly loadComponent = inject(UI_REMOTE_LOADER, { optional: true });
   protected readonly button = signal<Type<unknown> | null>(null);
   protected readonly buttonInputs = computed(() => ({
@@ -29,7 +30,9 @@ export class RuntimeButton implements OnInit {
 
   ngOnInit(): void {
     (this.loader() ?? this.loadComponent)?.('Button').then(
-      (button) => this.button.set(button),
+      (button) => {
+        if (!this.destroyRef.destroyed) this.button.set(button);
+      },
       () => {
         // The native fallback keeps the action available if the remote fails.
       },

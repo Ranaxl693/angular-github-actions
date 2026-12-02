@@ -2,6 +2,8 @@ import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
+  effect,
+  DestroyRef,
   inject,
   input,
   OnInit,
@@ -44,16 +46,27 @@ export class RuntimeCard implements OnInit {
 
   private readonly loadComponent = inject(UI_REMOTE_LOADER, { optional: true });
   private readonly views = inject(ViewContainerRef);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly card = signal<Type<unknown> | null>(null);
   protected readonly cardInputs = computed(() => ({ title: this.title() }));
-  protected readonly cardContent = computed(() => {
-    const view = this.views.createEmbeddedView(this.body());
-    return [view.rootNodes as Node[]];
-  });
+  protected readonly cardContent = signal<Node[][]>([]);
+
+  constructor() {
+    effect((onCleanup) => {
+      if (!this.card()) return;
+      const view = this.views.createEmbeddedView(this.body());
+      this.cardContent.set([view.rootNodes as Node[]]);
+      onCleanup(() => {
+        if (!view.destroyed) view.destroy();
+      });
+    });
+  }
 
   ngOnInit(): void {
     (this.loader() ?? this.loadComponent)?.('Card').then(
-      (card) => this.card.set(card),
+      (card) => {
+        if (!this.destroyRef.destroyed) this.card.set(card);
+      },
       () => {
         // The local card keeps the app content interactive when the remote is unavailable.
       },

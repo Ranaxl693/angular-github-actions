@@ -31,9 +31,13 @@
                 "input": "apps/host/public"
               }
             ],
-            "styles": ["apps/host/src/styles.css"],
+            "styles": [
+              "apps/host/src/styles.css"
+            ],
             "outputPath": "dist/angular-github-actions",
-            "polyfills": ["es-module-shims"]
+            "polyfills": [
+              "es-module-shims"
+            ]
           },
           "configurations": {
             "production": {
@@ -195,8 +199,12 @@
                 "input": "apps/mfe1/public"
               }
             ],
-            "styles": ["apps/mfe1/src/styles.css"],
-            "polyfills": ["es-module-shims"],
+            "styles": [
+              "apps/mfe1/src/styles.css"
+            ],
+            "polyfills": [
+              "es-module-shims"
+            ],
             "outputPath": "dist/apps/mfe1"
           },
           "configurations": {
@@ -313,8 +321,12 @@
                 "input": "apps/mfe2/public"
               }
             ],
-            "styles": ["apps/mfe2/src/styles.css"],
-            "polyfills": ["es-module-shims"],
+            "styles": [
+              "apps/mfe2/src/styles.css"
+            ],
+            "polyfills": [
+              "es-module-shims"
+            ],
             "outputPath": "dist/apps/mfe2"
           },
           "configurations": {
@@ -425,7 +437,9 @@
           "options": {
             "browser": "apps/ui-remote/src/main.ts",
             "tsConfig": "apps/ui-remote/tsconfig.app.json",
-            "polyfills": ["es-module-shims"],
+            "polyfills": [
+              "es-module-shims"
+            ],
             "outputPath": "dist/apps/ui-remote"
           },
           "configurations": {
@@ -527,6 +541,20 @@
           "options": {
             "buildTarget": "host:esbuild:development",
             "tsConfig": "libs/lib-core/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "ui-runtime": {
+      "projectType": "library",
+      "root": "libs/ui-runtime",
+      "sourceRoot": "libs/ui-runtime/src",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "host:esbuild:development",
+            "tsConfig": "libs/ui-runtime/tsconfig.spec.json"
           }
         }
       }

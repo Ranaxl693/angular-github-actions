@@ -15,8 +15,19 @@ export function provideUiRemote(federation: NativeFederationResult): Provider {
       let remote: Promise<NativeFederationResult> | undefined;
       const components: Partial<Record<UiComponent, Promise<Type<unknown>>>> = {};
       return (name) => {
-        const initialized = (remote ??= registerUiRemote(federation, document.baseURI));
-        return (components[name] ??= initialized.then((runtime) => loadComponent(runtime, name)));
+        if (components[name]) return components[name];
+        const initialized = (remote ??= registerUiRemote(federation, document.baseURI).catch(
+          (error: unknown) => {
+            remote = undefined;
+            throw error;
+          },
+        ));
+        return (components[name] = initialized
+          .then((runtime) => loadComponent(runtime, name))
+          .catch((error: unknown) => {
+            delete components[name];
+            throw error;
+          }));
       };
     },
   };

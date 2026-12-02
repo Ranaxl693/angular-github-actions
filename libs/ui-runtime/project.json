@@ -4,7 +4,9 @@
   "root": "libs/ui-runtime",
   "sourceRoot": "libs/ui-runtime/src",
   "projectType": "library",
-  "tags": ["type:lib"],
+  "tags": [
+    "type:lib"
+  ],
   "targets": {
     "typecheck": {
       "executor": "nx:run-commands",
@@ -16,6 +18,12 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "eslint \"libs/ui-runtime/src/**/*.{ts,html}\" --max-warnings=0"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ng test ui-runtime --watch=false"
       }
     }
   }
