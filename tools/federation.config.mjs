@@ -23,7 +23,7 @@ export function federationConfig(name, exposes, { shareLibCore = true } = {}) {
           strictVersion: true,
           version: '1.0.0',
           requiredVersion: '1.0.0',
-        }).filter(['@workspace/lib-core', '@workspace/ui-runtime'])
+        }).filter(['@workspace/lib-core', '@workspace/lib-ui-runtime'])
       : [],
     skip: ['rxjs/ajax', 'rxjs/fetch', 'rxjs/testing', 'rxjs/webSocket'],
     features: { denseChunking: true },

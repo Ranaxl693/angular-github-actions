@@ -1,7 +1,7 @@
 import { inject, type Type } from '@angular/core';
 import type { Routes } from '@angular/router';
 import type { NativeFederationResult } from '@angular-architects/native-federation';
-import { UI_REMOTE_LOADER } from '@workspace/ui-runtime';
+import { UI_REMOTE_LOADER } from '@workspace/lib-ui-runtime';
 
 interface RemoteComponent {
   App: Type<unknown>;

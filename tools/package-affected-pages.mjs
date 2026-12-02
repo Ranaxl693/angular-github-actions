@@ -10,7 +10,7 @@ const applications = {
   host: ['dist/angular-github-actions/browser', 'index.html'],
   mfe1: ['dist/apps/mfe1/browser', 'remoteEntry.json'],
   mfe2: ['dist/apps/mfe2/browser', 'remoteEntry.json'],
-  'ui-remote': ['dist/apps/ui-remote/browser', 'remoteEntry.json'],
+  'lib-ui-remote': ['dist/apps/lib-ui-remote/browser', 'remoteEntry.json'],
 };
 const selected = Object.keys(applications).filter((app) => projects.includes(app));
 const stage = resolve('dist/affected-pages');

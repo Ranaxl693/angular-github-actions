@@ -10,10 +10,10 @@ apps/
   host/       Host, navigation, runtime federation manifest (port 4200)
   mfe1/       Products micro frontend (port 4201)
   mfe2/       Selection micro frontend (port 4202)
-  ui-remote/  Card and Button source, tests and Native Federation build (port 4203)
+  lib-ui-remote/  Card and Button source, tests and Native Federation build (port 4203)
 libs/
   lib-core/   Shared WorkspaceState service
-  ui-runtime/ Shared generic UI loader (no per-component wrappers)
+  lib-ui-runtime/ Shared generic UI loader (no per-component wrappers)
   .../project.json    Each library and app owns its Nx targets
 tools/
   federation.config.mjs   Common singleton/dependency-sharing configuration
@@ -49,7 +49,7 @@ Open **http://localhost:4200**. The same command starts both MFEs and the UI rem
 
 The UI remote publishes its entry at **http://localhost:4203/remoteEntry.json**.
 To start projects in separate terminals, run `npx nx serve <project>` for
-`host`, `mfe1`, `mfe2`, or `ui-remote`.
+`host`, `mfe1`, `mfe2`, or `lib-ui-remote`.
 
 Select **MFE 1 · Products** and add an item. The host's counter updates.
 Switch to **MFE 2 · Selection** to see the same count, then clear it.
@@ -65,17 +65,17 @@ federation runtime **before** importing Angular's `bootstrap.ts`, and passes
 that runtime explicitly into its lazy route configuration.
 
 The host and MFEs share Angular, RxJS, and a singleton `@workspace/lib-core`
-mapping for `WorkspaceState`. The `ui-remote` project owns `Card` and `Button`
-in `apps/ui-remote/src/lib/` and exposes them as `./Card` and `./Button` under
+mapping for `WorkspaceState`. The `lib-ui-remote` project owns `Card` and `Button`
+in `apps/lib-ui-remote/src/lib/` and exposes them as `./Card` and `./Button` under
 the federation name `lib-ui`. MFE1 uses `Button` for **Add item** and MFE2 uses
 it for **Clear selection**.
-The consumer apps share a singleton `ui-runtime` adapter, which reads
+The consumer apps share a singleton `lib-ui-runtime` adapter, which reads
 `ui-federation.manifest.json` and keeps card content and button actions available
 while the remote loads or is unavailable. The host passes its loader to the routed
 MFEs. Standalone MFEs use their own copy of the UI manifest.
 
-After the initial rollout, component edits under `apps/ui-remote/src/lib/`
-trigger only the `ui-remote` build in affected CI. Refresh the page to load the
+After the initial rollout, component edits under `apps/lib-ui-remote/src/lib/`
+trigger only the `lib-ui-remote` build in affected CI. Refresh the page to load the
 updated components. UI-only releases should preserve the exposure names and
 component inputs that consumers use.
 
@@ -94,7 +94,7 @@ npx nx affected -t lint,test,build --base=origin/develop
 
 Nx caches builds, type checks, linting and tests in `.nx/cache` and invalidates
 consumers when library inputs change. `host`, `mfe1`, and `mfe2` depend on
-`lib-core` and `ui-runtime`. A second unchanged build should report cache hits.
+`lib-core` and `lib-ui-runtime`. A second unchanged build should report cache hits.
 Serve targets are continuous and are not cached.
 
 Production outputs are `dist/angular-github-actions/browser` for the host and
@@ -170,5 +170,5 @@ Deployments replace affected applications in the selected environment and retain
 its other applications from the existing `gh-pages` site. Host updates recreate
 the clean-route entry pages and relative federation manifests. The first
 runtime UI rollout in each environment deploys the host, both MFEs, and
-`ui-remote` together. A subsequent UI-only artifact updates `remotes/lib-ui/`
+`lib-ui-remote` together. A subsequent UI-only artifact updates `remotes/lib-ui/`
 in that environment.

@@ -1,6 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { WorkspaceState } from '@workspace/lib-core';
-import { RuntimeUi, type UiRemoteLoader } from '@workspace/ui-runtime';
+import { RuntimeUi, type UiRemoteLoader } from '@workspace/lib-ui-runtime';
 
 @Component({
   selector: 'app-mfe1',

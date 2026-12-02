@@ -135,14 +135,14 @@ jobs:
           trap 'rm -rf "$fixture"' EXIT
           packager="$GITHUB_WORKSPACE/tools/package-affected-pages.mjs"
           cd "$fixture"
-          mkdir -p dist/apps/ui-remote/browser dist/apps/mfe1/browser dist/apps/mfe2/browser dist/angular-github-actions/browser
-          printf '{}' > dist/apps/ui-remote/browser/remoteEntry.json
+          mkdir -p dist/apps/lib-ui-remote/browser dist/apps/mfe1/browser dist/apps/mfe2/browser dist/angular-github-actions/browser
+          printf '{}' > dist/apps/lib-ui-remote/browser/remoteEntry.json
           printf '{}' > dist/apps/mfe1/browser/remoteEntry.json
           printf '{}' > dist/apps/mfe2/browser/remoteEntry.json
           printf '<html></html>' > dist/angular-github-actions/browser/index.html
-          printf '["ui-remote"]' > affected.json
+          printf '["lib-ui-remote"]' > affected.json
           GITHUB_OUTPUT="$fixture/package-output" node "$packager" affected.json
-          test -f dist/affected-pages/ui-remote/remoteEntry.json
+          test -f dist/affected-pages/lib-ui-remote/remoteEntry.json
           test ! -e dist/affected-pages/host
           test ! -e dist/affected-pages/mfe1
           test ! -e dist/affected-pages/mfe2
@@ -270,8 +270,8 @@ jobs:
           elif (target / 'index.html').is_file():
               shutil.copytree(target, assembled)
           else:
-              raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and ui-remote together first.')
-          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('ui-remote', 'lib-ui')):
+              raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -279,7 +279,7 @@ jobs:
                       shutil.rmtree(destination)
                   shutil.copytree(source, destination)
               if not (destination / 'remoteEntry.json').is_file():
-                  raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and ui-remote together first.')
+                  raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
               raise RuntimeError('Host must be built with --base-href ./')
@@ -424,8 +424,8 @@ jobs:
           elif (target / 'index.html').is_file():
               shutil.copytree(target, assembled)
           else:
-              raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and ui-remote together first.')
-          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('ui-remote', 'lib-ui')):
+              raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -433,7 +433,7 @@ jobs:
                       shutil.rmtree(destination)
                   shutil.copytree(source, destination)
               if not (destination / 'remoteEntry.json').is_file():
-                  raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and ui-remote together first.')
+                  raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
               raise RuntimeError('Host must be built with --base-href ./')
@@ -578,8 +578,8 @@ jobs:
           elif (target / 'index.html').is_file():
               shutil.copytree(target, assembled)
           else:
-              raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and ui-remote together first.')
-          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('ui-remote', 'lib-ui')):
+              raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -587,7 +587,7 @@ jobs:
                       shutil.rmtree(destination)
                   shutil.copytree(source, destination)
               if not (destination / 'remoteEntry.json').is_file():
-                  raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and ui-remote together first.')
+                  raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
               raise RuntimeError('Host must be built with --base-href ./')
@@ -732,8 +732,8 @@ jobs:
           elif (target / 'index.html').is_file():
               shutil.copytree(target, assembled)
           else:
-              raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and ui-remote together first.')
-          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('ui-remote', 'lib-ui')):
+              raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -741,7 +741,7 @@ jobs:
                       shutil.rmtree(destination)
                   shutil.copytree(source, destination)
               if not (destination / 'remoteEntry.json').is_file():
-                  raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and ui-remote together first.')
+                  raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
               raise RuntimeError('Host must be built with --base-href ./')

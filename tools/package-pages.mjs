@@ -21,7 +21,7 @@ for (const remote of ['mfe1', 'mfe2']) {
   manifest[remote] = `./remotes/${remote}/remoteEntry.json`;
   await writeUiManifest(`${host}/remotes/${remote}`, '../lib-ui/remoteEntry.json');
 }
-const ui = resolve('dist/apps/ui-remote/browser');
+const ui = resolve('dist/apps/lib-ui-remote/browser');
 await readFile(`${ui}/remoteEntry.json`);
 await cp(ui, `${host}/remotes/lib-ui`, { recursive: true, force: true });
 await writeFile(`${host}/federation.manifest.json`, JSON.stringify(manifest, null, 2) + '\n');

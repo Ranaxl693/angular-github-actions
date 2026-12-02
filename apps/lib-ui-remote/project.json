@@ -1,57 +1,57 @@
 {
-  "name": "ui-remote",
+  "name": "lib-ui-remote",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "root": "apps/ui-remote",
-  "sourceRoot": "apps/ui-remote/src",
+  "root": "apps/lib-ui-remote",
+  "sourceRoot": "apps/lib-ui-remote/src",
   "projectType": "application",
   "tags": ["type:app"],
   "targets": {
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsc --noEmit -p apps/ui-remote/tsconfig.app.json"
+        "command": "tsc --noEmit -p apps/lib-ui-remote/tsconfig.app.json"
       }
     },
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "eslint \"apps/ui-remote/src/**/*.{ts,html}\" --max-warnings=0"
+        "command": "eslint \"apps/lib-ui-remote/src/**/*.{ts,html}\" --max-warnings=0"
       }
     },
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "ng test ui-remote --watch=false"
+        "command": "ng test lib-ui-remote --watch=false"
       }
     },
     "build": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "ng build ui-remote",
-        "outputPath": "dist/apps/ui-remote",
+        "command": "ng build lib-ui-remote",
+        "outputPath": "dist/apps/lib-ui-remote",
         "forwardAllArgs": false
       },
       "defaultConfiguration": "production",
       "outputs": ["{options.outputPath}"],
       "configurations": {
         "production": {
-          "command": "ng build ui-remote --configuration production",
-          "outputPath": "dist/apps/ui-remote"
+          "command": "ng build lib-ui-remote --configuration production",
+          "outputPath": "dist/apps/lib-ui-remote"
         },
         "development": {
-          "command": "ng build ui-remote --configuration development",
-          "outputPath": "dist/dev/ui-remote"
+          "command": "ng build lib-ui-remote --configuration development",
+          "outputPath": "dist/dev/lib-ui-remote"
         },
         "pages": {
-          "command": "ng build ui-remote --configuration pages",
-          "outputPath": "dist/apps/ui-remote"
+          "command": "ng build lib-ui-remote --configuration pages",
+          "outputPath": "dist/apps/lib-ui-remote"
         }
       }
     },
     "serve": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "ng serve ui-remote"
+        "command": "ng serve lib-ui-remote"
       },
       "continuous": true
     }

@@ -418,29 +418,29 @@
         }
       }
     },
-    "ui-remote": {
+    "lib-ui-remote": {
       "projectType": "application",
       "schematics": {},
-      "root": "apps/ui-remote",
-      "sourceRoot": "apps/ui-remote/src",
+      "root": "apps/lib-ui-remote",
+      "sourceRoot": "apps/lib-ui-remote/src",
       "prefix": "app",
       "architect": {
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "buildTarget": "ui-remote:esbuild:development",
-            "tsConfig": "apps/ui-remote/tsconfig.spec.json"
+            "buildTarget": "lib-ui-remote:esbuild:development",
+            "tsConfig": "apps/lib-ui-remote/tsconfig.spec.json"
           }
         },
         "esbuild": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "apps/ui-remote/src/main.ts",
-            "tsConfig": "apps/ui-remote/tsconfig.app.json",
+            "browser": "apps/lib-ui-remote/src/main.ts",
+            "tsConfig": "apps/lib-ui-remote/tsconfig.app.json",
             "polyfills": [
               "es-module-shims"
             ],
-            "outputPath": "dist/apps/ui-remote"
+            "outputPath": "dist/apps/lib-ui-remote"
           },
           "configurations": {
             "production": {
@@ -462,7 +462,7 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true,
-              "outputPath": "dist/dev/ui-remote"
+              "outputPath": "dist/dev/lib-ui-remote"
             },
             "pages": {
               "budgets": [
@@ -487,17 +487,17 @@
           "builder": "@angular-architects/native-federation:build",
           "options": {
             "cacheExternalArtifacts": true,
-            "tsConfig": "apps/ui-remote/tsconfig.federation.json"
+            "tsConfig": "apps/lib-ui-remote/tsconfig.federation.json"
           },
           "configurations": {
             "production": {
-              "target": "ui-remote:esbuild:production"
+              "target": "lib-ui-remote:esbuild:production"
             },
             "development": {
-              "target": "ui-remote:esbuild:development"
+              "target": "lib-ui-remote:esbuild:development"
             },
             "pages": {
-              "target": "ui-remote:esbuild:pages"
+              "target": "lib-ui-remote:esbuild:pages"
             }
           },
           "defaultConfiguration": "production"
@@ -506,10 +506,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "ui-remote:esbuild:production"
+              "buildTarget": "lib-ui-remote:esbuild:production"
             },
             "development": {
-              "buildTarget": "ui-remote:esbuild:development"
+              "buildTarget": "lib-ui-remote:esbuild:development"
             }
           },
           "defaultConfiguration": "development",
@@ -520,8 +520,8 @@
         "serve": {
           "builder": "@angular-architects/native-federation:build",
           "options": {
-            "target": "ui-remote:serve-original:development",
-            "tsConfig": "apps/ui-remote/tsconfig.federation.json",
+            "target": "lib-ui-remote:serve-original:development",
+            "tsConfig": "apps/lib-ui-remote/tsconfig.federation.json",
             "rebuildDelay": 500,
             "cacheExternalArtifacts": true,
             "dev": true,
@@ -545,16 +545,16 @@
         }
       }
     },
-    "ui-runtime": {
+    "lib-ui-runtime": {
       "projectType": "library",
-      "root": "libs/ui-runtime",
-      "sourceRoot": "libs/ui-runtime/src",
+      "root": "libs/lib-ui-runtime",
+      "sourceRoot": "libs/lib-ui-runtime/src",
       "architect": {
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
             "buildTarget": "host:esbuild:development",
-            "tsConfig": "libs/ui-runtime/tsconfig.spec.json"
+            "tsConfig": "libs/lib-ui-runtime/tsconfig.spec.json"
           }
         }
       }
