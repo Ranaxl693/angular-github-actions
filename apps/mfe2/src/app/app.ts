@@ -11,5 +11,5 @@ import { RuntimeUi, type UiRemoteLoader } from '@workspace/lib-ui-runtime';
 export class App {
   readonly uiRemoteLoader = input<UiRemoteLoader>();
   protected readonly workspace = inject(WorkspaceState);
-  title: string = 'MFE2-You can edit this title in apps/mfe2/src/app/app.ts';
+  title: string = 'MFE2-You can edit this title in apps/mfe2/src/app/app.ts --- YoYo';
 }
