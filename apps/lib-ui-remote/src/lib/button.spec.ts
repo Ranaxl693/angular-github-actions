@@ -1,0 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+import { Button } from './button';
+
+describe('Button', () => {
+  it('renders its label and updates disabled state', async () => {
+    const fixture = TestBed.createComponent(Button);
+    fixture.componentRef.setInput('label', 'Save');
+    await fixture.whenStable();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
+    expect(button.textContent).toBe('Save');
+    expect(button.disabled).toBe(false);
+    fixture.componentRef.setInput('disabled', true);
+    await fixture.whenStable();
+    expect(button.disabled).toBe(true);
+  });
+});

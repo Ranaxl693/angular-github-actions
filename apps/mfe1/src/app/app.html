@@ -1,11 +1,18 @@
-<app-ui-card title="MFE 1 · Products">
+<app-runtime-ui name="Card" [inputs]="{ title: 'MFE 1 · Products' }" [body]="productsBody" [loader]="uiRemoteLoader()" />
+
+<ng-template #productsBody>
   <p>This product list is loaded from the mfe1 remote. Yo</p>
   <ul>
     @for (product of products; track product) {
-      <li>{{ product }} <button type="button" (click)="workspace.addItem()">Add item</button></li>
+      <li>
+        {{ product }}
+        <app-runtime-ui name="Button" [inputs]="{ label: 'Add item' }"
+          [loader]="uiRemoteLoader()" [fallback]="addFallback" (click)="workspace.addItem()" />
+        <ng-template #addFallback><button type="button">Add item</button></ng-template>
+      </li>
     }
   </ul>
   <p>
     Selected items: <strong>{{ workspace.selectedCount() }}</strong>
   </p>
-</app-ui-card>
+</ng-template>
