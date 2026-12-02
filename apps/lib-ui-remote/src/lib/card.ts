@@ -10,7 +10,7 @@ import { Component, input } from '@angular/core';
   `,
   styles: `
     .card {
-      padding: 1.5rem;
+      padding: 1.4rem;
       border: 1px solid #d8dfeb;
       border-radius: 1rem;
       background: #f2f2f2;
