@@ -1,0 +1,1 @@
+import{signal as r}from"@angular/core";import*as a from"@angular/core";var e=class t{count=r(0);selectedCount=this.count.asReadonly();addItem(){this.count.update(o=>o+1)}clear(){this.count.set(0)}static \u0275fac=function(n){return new(n||t)};static \u0275prov=a.\u0275\u0275defineInjectable({token:t,factory:t.\u0275fac,providedIn:"root"})};export{e as WorkspaceState};
