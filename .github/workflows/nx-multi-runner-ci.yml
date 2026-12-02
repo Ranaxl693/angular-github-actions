@@ -127,6 +127,9 @@ jobs:
         run: |
           set -euo pipefail
           npm run --silent affected:projects | tee "$RUNNER_TEMP/affected-projects.json"
+      - name: Verify immutable UI release lifecycle
+        run: python3 -m unittest discover -s tools -p test_ui_release.py
+
       - name: Verify independent UI artifact packaging
         shell: bash
         run: |
@@ -230,6 +233,13 @@ jobs:
           name: angular-pr-build
           path: pr-build
 
+      - name: Checkout release management tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: deployment-tools
+          persist-credentials: false
+
       - name: Checkout saved Pages site
         uses: actions/checkout@v4
         with:
@@ -281,33 +291,11 @@ jobs:
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
 
-          # Keep legacy root files and immutable release directories for active sessions.
-          # SHA identifies the built revision; run and attempt distinguish rebuilt artifacts.
-          import re
-          ui_root = assembled / 'remotes' / 'lib-ui'
-          ui_source = artifact / 'lib-ui-remote'
-          active = ui_root / 'active-release.txt'
-          if ui_source.is_dir():
-              release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
-              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
-                  raise RuntimeError('Invalid UI release ID')
-              destination = ui_root / 'releases' / release
-              if not (ui_source / 'remoteEntry.json').is_file():
-                  raise RuntimeError('UI artifact missing remoteEntry.json')
-              if destination.exists():
-                  raise RuntimeError(f'UI release already exists: {release}')
-              shutil.copytree(ui_source, destination)
-              active.write_text(release + '\n')
-          if active.is_file():
-              release = active.read_text().strip()
-              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
-                  raise RuntimeError('Invalid saved UI release ID')
-              ui_entry = f'releases/{release}/remoteEntry.json'
-          else:
-              # Existing unversioned deployment remains usable until first UI release.
-              ui_entry = 'remoteEntry.json'
-          if not (ui_root / ui_entry).is_file():
-              raise RuntimeError('Missing active lib-ui remoteEntry.json')
+          import sys
+          sys.path.insert(0, str(Path(os.environ['GITHUB_WORKSPACE']) / 'deployment-tools' / 'tools'))
+          from ui_release import publish_ui_release, write_ui_manifests
+          release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
+          ui_entry = publish_ui_release(assembled, artifact, release)
           print(f'Active UI entry: {ui_entry}')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
@@ -318,11 +306,7 @@ jobs:
           import json
           manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-          (assembled / 'ui-federation.manifest.json').write_text(
-              json.dumps({'lib-ui': f'./remotes/lib-ui/{ui_entry}'}, indent=2) + '\n')
-          for remote in ('mfe1', 'mfe2'):
-              (assembled / 'remotes' / remote / 'ui-federation.manifest.json').write_text(
-                  json.dumps({'lib-ui': f'../lib-ui/{ui_entry}'}, indent=2) + '\n')
+          write_ui_manifests(assembled, ui_entry)
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(assembled, target)
@@ -413,6 +397,13 @@ jobs:
           name: angular-pr-build
           path: pr-build
 
+      - name: Checkout release management tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: deployment-tools
+          persist-credentials: false
+
       - name: Checkout saved Pages site
         uses: actions/checkout@v4
         with:
@@ -464,33 +455,11 @@ jobs:
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
 
-          # Keep legacy root files and immutable release directories for active sessions.
-          # SHA identifies the built revision; run and attempt distinguish rebuilt artifacts.
-          import re
-          ui_root = assembled / 'remotes' / 'lib-ui'
-          ui_source = artifact / 'lib-ui-remote'
-          active = ui_root / 'active-release.txt'
-          if ui_source.is_dir():
-              release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
-              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
-                  raise RuntimeError('Invalid UI release ID')
-              destination = ui_root / 'releases' / release
-              if not (ui_source / 'remoteEntry.json').is_file():
-                  raise RuntimeError('UI artifact missing remoteEntry.json')
-              if destination.exists():
-                  raise RuntimeError(f'UI release already exists: {release}')
-              shutil.copytree(ui_source, destination)
-              active.write_text(release + '\n')
-          if active.is_file():
-              release = active.read_text().strip()
-              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
-                  raise RuntimeError('Invalid saved UI release ID')
-              ui_entry = f'releases/{release}/remoteEntry.json'
-          else:
-              # Existing unversioned deployment remains usable until first UI release.
-              ui_entry = 'remoteEntry.json'
-          if not (ui_root / ui_entry).is_file():
-              raise RuntimeError('Missing active lib-ui remoteEntry.json')
+          import sys
+          sys.path.insert(0, str(Path(os.environ['GITHUB_WORKSPACE']) / 'deployment-tools' / 'tools'))
+          from ui_release import publish_ui_release, write_ui_manifests
+          release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
+          ui_entry = publish_ui_release(assembled, artifact, release)
           print(f'Active UI entry: {ui_entry}')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
@@ -501,11 +470,7 @@ jobs:
           import json
           manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-          (assembled / 'ui-federation.manifest.json').write_text(
-              json.dumps({'lib-ui': f'./remotes/lib-ui/{ui_entry}'}, indent=2) + '\n')
-          for remote in ('mfe1', 'mfe2'):
-              (assembled / 'remotes' / remote / 'ui-federation.manifest.json').write_text(
-                  json.dumps({'lib-ui': f'../lib-ui/{ui_entry}'}, indent=2) + '\n')
+          write_ui_manifests(assembled, ui_entry)
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(assembled, target)
@@ -596,6 +561,13 @@ jobs:
           name: angular-pr-build
           path: pr-build
 
+      - name: Checkout release management tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: deployment-tools
+          persist-credentials: false
+
       - name: Checkout saved Pages site
         uses: actions/checkout@v4
         with:
@@ -647,33 +619,11 @@ jobs:
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
 
-          # Keep legacy root files and immutable release directories for active sessions.
-          # SHA identifies the built revision; run and attempt distinguish rebuilt artifacts.
-          import re
-          ui_root = assembled / 'remotes' / 'lib-ui'
-          ui_source = artifact / 'lib-ui-remote'
-          active = ui_root / 'active-release.txt'
-          if ui_source.is_dir():
-              release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
-              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
-                  raise RuntimeError('Invalid UI release ID')
-              destination = ui_root / 'releases' / release
-              if not (ui_source / 'remoteEntry.json').is_file():
-                  raise RuntimeError('UI artifact missing remoteEntry.json')
-              if destination.exists():
-                  raise RuntimeError(f'UI release already exists: {release}')
-              shutil.copytree(ui_source, destination)
-              active.write_text(release + '\n')
-          if active.is_file():
-              release = active.read_text().strip()
-              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
-                  raise RuntimeError('Invalid saved UI release ID')
-              ui_entry = f'releases/{release}/remoteEntry.json'
-          else:
-              # Existing unversioned deployment remains usable until first UI release.
-              ui_entry = 'remoteEntry.json'
-          if not (ui_root / ui_entry).is_file():
-              raise RuntimeError('Missing active lib-ui remoteEntry.json')
+          import sys
+          sys.path.insert(0, str(Path(os.environ['GITHUB_WORKSPACE']) / 'deployment-tools' / 'tools'))
+          from ui_release import publish_ui_release, write_ui_manifests
+          release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
+          ui_entry = publish_ui_release(assembled, artifact, release)
           print(f'Active UI entry: {ui_entry}')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
@@ -684,11 +634,7 @@ jobs:
           import json
           manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-          (assembled / 'ui-federation.manifest.json').write_text(
-              json.dumps({'lib-ui': f'./remotes/lib-ui/{ui_entry}'}, indent=2) + '\n')
-          for remote in ('mfe1', 'mfe2'):
-              (assembled / 'remotes' / remote / 'ui-federation.manifest.json').write_text(
-                  json.dumps({'lib-ui': f'../lib-ui/{ui_entry}'}, indent=2) + '\n')
+          write_ui_manifests(assembled, ui_entry)
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(assembled, target)
@@ -779,6 +725,13 @@ jobs:
           name: angular-pr-build
           path: pr-build
 
+      - name: Checkout release management tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: deployment-tools
+          persist-credentials: false
+
       - name: Checkout saved Pages site
         uses: actions/checkout@v4
         with:
@@ -830,33 +783,11 @@ jobs:
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
 
-          # Keep legacy root files and immutable release directories for active sessions.
-          # SHA identifies the built revision; run and attempt distinguish rebuilt artifacts.
-          import re
-          ui_root = assembled / 'remotes' / 'lib-ui'
-          ui_source = artifact / 'lib-ui-remote'
-          active = ui_root / 'active-release.txt'
-          if ui_source.is_dir():
-              release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
-              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
-                  raise RuntimeError('Invalid UI release ID')
-              destination = ui_root / 'releases' / release
-              if not (ui_source / 'remoteEntry.json').is_file():
-                  raise RuntimeError('UI artifact missing remoteEntry.json')
-              if destination.exists():
-                  raise RuntimeError(f'UI release already exists: {release}')
-              shutil.copytree(ui_source, destination)
-              active.write_text(release + '\n')
-          if active.is_file():
-              release = active.read_text().strip()
-              if not re.fullmatch(r'[0-9a-f]{40}-[0-9]+-[0-9]+', release):
-                  raise RuntimeError('Invalid saved UI release ID')
-              ui_entry = f'releases/{release}/remoteEntry.json'
-          else:
-              # Existing unversioned deployment remains usable until first UI release.
-              ui_entry = 'remoteEntry.json'
-          if not (ui_root / ui_entry).is_file():
-              raise RuntimeError('Missing active lib-ui remoteEntry.json')
+          import sys
+          sys.path.insert(0, str(Path(os.environ['GITHUB_WORKSPACE']) / 'deployment-tools' / 'tools'))
+          from ui_release import publish_ui_release, write_ui_manifests
+          release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
+          ui_entry = publish_ui_release(assembled, artifact, release)
           print(f'Active UI entry: {ui_entry}')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
@@ -867,11 +798,7 @@ jobs:
           import json
           manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-          (assembled / 'ui-federation.manifest.json').write_text(
-              json.dumps({'lib-ui': f'./remotes/lib-ui/{ui_entry}'}, indent=2) + '\n')
-          for remote in ('mfe1', 'mfe2'):
-              (assembled / 'remotes' / remote / 'ui-federation.manifest.json').write_text(
-                  json.dumps({'lib-ui': f'../lib-ui/{ui_entry}'}, indent=2) + '\n')
+          write_ui_manifests(assembled, ui_entry)
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(assembled, target)
