@@ -10,7 +10,7 @@ import { Component, input } from '@angular/core';
       border: 0;
       border-radius: 0.4rem;
       background: #1d4ed5;
-      color: white;
+      color: grey;
     }
 
     button:disabled {
