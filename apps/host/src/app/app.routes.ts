@@ -10,7 +10,7 @@ interface RemoteComponent {
 export function routes(federation: NativeFederationResult): Routes {
   return ['mfe1', 'mfe2'].map((remote) => ({
     path: remote,
-    // The routed app bundles its own adapter and receives the host's page-wide loader.
+    // The routed app uses the shared adapter and receives the host's page-wide loader.
     resolve: { uiRemoteLoader: () => inject(UI_REMOTE_LOADER) },
     loadComponent: () =>
       federation

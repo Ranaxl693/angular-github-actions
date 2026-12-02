@@ -2,7 +2,7 @@ import { DOCUMENT, inject, InjectionToken } from '@angular/core';
 import type { Provider, Type } from '@angular/core';
 import type { NativeFederationResult } from '@angular-architects/native-federation';
 
-type UiComponent = 'Card' | 'Button';
+type UiComponent = string;
 export type UiRemoteLoader = (name: UiComponent) => Promise<Type<unknown>>;
 
 export const UI_REMOTE_LOADER = new InjectionToken<UiRemoteLoader>('UI remote loader');
@@ -13,21 +13,24 @@ export function provideUiRemote(federation: NativeFederationResult): Provider {
     useFactory: (): UiRemoteLoader => {
       const document = inject(DOCUMENT);
       let remote: Promise<NativeFederationResult> | undefined;
-      const components: Partial<Record<UiComponent, Promise<Type<unknown>>>> = {};
+      const components = new Map<UiComponent, Promise<Type<unknown>>>();
       return (name) => {
-        if (components[name]) return components[name];
+        const cached = components.get(name);
+        if (cached) return cached;
         const initialized = (remote ??= registerUiRemote(federation, document.baseURI).catch(
           (error: unknown) => {
             remote = undefined;
             throw error;
           },
         ));
-        return (components[name] = initialized
+        const pending = initialized
           .then((runtime) => loadComponent(runtime, name))
           .catch((error: unknown) => {
-            delete components[name];
+            components.delete(name);
             throw error;
-          }));
+          });
+        components.set(name, pending);
+        return pending;
       };
     },
   };

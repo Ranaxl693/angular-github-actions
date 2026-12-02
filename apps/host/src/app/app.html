@@ -11,7 +11,7 @@
       <a routerLink="/mfe2" routerLinkActive="active">MFE 2 · Selection</a>
     </nav>
   </header>
-  <app-runtime-card title="Host application" [body]="hostCardBody" />
+  <app-runtime-ui name="Card" [inputs]="{ title: 'Host application' }" [body]="hostCardBody" />
 
   <ng-template #hostCardBody>
     <p>Choose a remote above. Each micro frontend is built separately and loaded at runtime.</p>

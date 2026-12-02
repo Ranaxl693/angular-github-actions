@@ -4,6 +4,9 @@ test('loads both remotes and shares the lib-core singleton under a Pages subfold
   page,
 }) => {
   const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.text().includes('NG0912')) errors.push(message.text());
+  });
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('./');
   const cards = page.locator('app-ui-card');

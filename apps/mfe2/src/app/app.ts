@@ -1,10 +1,10 @@
 import { Component, inject, input } from '@angular/core';
 import { WorkspaceState } from '@workspace/lib-core';
-import { RuntimeButton, RuntimeCard, type UiRemoteLoader } from '@workspace/ui-runtime';
+import { RuntimeUi, type UiRemoteLoader } from '@workspace/ui-runtime';
 
 @Component({
   selector: 'app-mfe2',
-  imports: [RuntimeButton, RuntimeCard],
+  imports: [RuntimeUi],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

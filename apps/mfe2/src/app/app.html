@@ -1,4 +1,4 @@
-<app-runtime-card title="MFE 2 · Selection" [body]="selectionBody" [loader]="uiRemoteLoader()" />
+<app-runtime-ui name="Card" [inputs]="{ title: 'MFE 2 · Selection' }" [body]="selectionBody" [loader]="uiRemoteLoader()" />
 
 <ng-template #selectionBody>
   <p>This selection summary is loaded from the mfe2 remote.</p>
@@ -6,10 +6,8 @@
   <p>
     Selected items: <strong data-testid="selection-count">{{ workspace.selectedCount() }}</strong>
   </p>
-  <app-runtime-button
-    label="Clear selection"
-    [loader]="uiRemoteLoader()"
-    (pressed)="workspace.clear()"
-  />
+  <app-runtime-ui name="Button" [inputs]="{ label: 'Clear selection' }"
+    [loader]="uiRemoteLoader()" [fallback]="clearFallback" (click)="workspace.clear()" />
+  <ng-template #clearFallback><button type="button">Clear selection</button></ng-template>
   <p>Add items in MFE 1, then return here. The count is shared through lib-core.</p>
 </ng-template>

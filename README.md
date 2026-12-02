@@ -13,7 +13,7 @@ apps/
   ui-remote/  Card and Button source, tests and Native Federation build (port 4203)
 libs/
   lib-core/   Shared WorkspaceState service
-  ui-runtime/ UI loader and fallbacks bundled into the consumer apps
+  ui-runtime/ Shared generic UI loader (no per-component wrappers)
   .../project.json    Each library and app owns its Nx targets
 tools/
   federation.config.mjs   Common singleton/dependency-sharing configuration
@@ -69,7 +69,7 @@ mapping for `WorkspaceState`. The `ui-remote` project owns `Card` and `Button`
 in `apps/ui-remote/src/lib/` and exposes them as `./Card` and `./Button` under
 the federation name `lib-ui`. MFE1 uses `Button` for **Add item** and MFE2 uses
 it for **Clear selection**.
-The consumer apps bundle the `ui-runtime` adapter, which reads
+The consumer apps share a singleton `ui-runtime` adapter, which reads
 `ui-federation.manifest.json` and keeps card content and button actions available
 while the remote loads or is unavailable. The host passes its loader to the routed
 MFEs. Standalone MFEs use their own copy of the UI manifest.
