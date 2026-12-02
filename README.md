@@ -10,18 +10,20 @@ apps/
   host/       Host, navigation, runtime federation manifest (port 4200)
   mfe1/       Products micro frontend (port 4201)
   mfe2/       Selection micro frontend (port 4202)
+  ui-remote/  Card and Button source, tests and Native Federation build (port 4203)
 libs/
   lib-core/   Shared WorkspaceState service
-  lib-ui/     Reusable standalone Card component
+  ui-runtime/ UI loader and fallbacks bundled into the consumer apps
   .../project.json    Each library and app owns its Nx targets
 tools/
   federation.config.mjs   Common singleton/dependency-sharing configuration
-  package-pages.mjs       Assemble the host and both remote builds
+  package-pages.mjs       Assemble the host and remote builds
   preview-pages.mjs       Local static preview under a Pages-style subfolder
 e2e/                     Playwright federation smoke tests
 ```
 
-All five projects have their own Nx build, typecheck, lint and test targets.
+The Nx projects have typecheck and lint targets. The apps and `lib-core` have
+build and unit test targets.
 Angular CLI's modern application builder and the existing Vitest setup are retained.
 Nx invokes the Angular builders through `nx:run-commands`, schedules dependencies,
 and caches successful tasks. No Nx Cloud account is required.
@@ -37,7 +39,7 @@ npm ci
 npm start
 ```
 
-Open **http://localhost:4200**. The same command starts both remotes too:
+Open **http://localhost:4200**. The same command starts both MFEs and the UI remote.
 
 | Application | Standalone URL        | Host route |
 | ----------- | --------------------- | ---------- |
@@ -45,8 +47,9 @@ Open **http://localhost:4200**. The same command starts both remotes too:
 | MFE 1       | http://localhost:4201 | `/mfe1`    |
 | MFE 2       | http://localhost:4202 | `/mfe2`    |
 
-To start them in separate terminals, use `npm run start:host`,
-`npm run start:mfe1`, and `npm run start:mfe2`.
+The UI remote publishes its entry at **http://localhost:4203/remoteEntry.json**.
+To start projects in separate terminals, run `npx nx serve <project>` for
+`host`, `mfe1`, `mfe2`, or `ui-remote`.
 
 Select **MFE 1 · Products** and add an item. The host's counter updates.
 Switch to **MFE 2 · Selection** to see the same count, then clear it.
@@ -61,32 +64,28 @@ The host reads `apps/host/public/federation.manifest.json`, initializes the
 federation runtime **before** importing Angular's `bootstrap.ts`, and passes
 that runtime explicitly into its lazy route configuration.
 
-The host does not import the remotes' source code. At runtime it loads their
-`remoteEntry.json` manifests and exposed JavaScript modules. Angular, RxJS,
-`@workspace/lib-core`, and `@workspace/lib-ui` are shared. The workspace library
-aliases are defined in root `tsconfig.json`, and shared mappings are configured
-as singletons so the host and remote components use the same service identity.
+The host and MFEs share Angular, RxJS, and a singleton `@workspace/lib-core`
+mapping for `WorkspaceState`. The `ui-remote` project owns `Card` and `Button`
+in `apps/ui-remote/src/lib/` and exposes them as `./Card` and `./Button` under
+the federation name `lib-ui`. MFE1 uses `Button` for **Add item** and MFE2 uses
+it for **Clear selection**.
+The consumer apps bundle the `ui-runtime` adapter, which reads
+`ui-federation.manifest.json` and keeps card content and button actions available
+while the remote loads or is unavailable. The host passes its loader to the routed
+MFEs. Standalone MFEs use their own copy of the UI manifest.
 
-`lib-core` exports `WorkspaceState`; `lib-ui` exports `Card`.
-Import them through their public APIs:
-
-```typescript
-import { WorkspaceState } from '@workspace/lib-core';
-import { Card } from '@workspace/lib-ui';
-```
-
-Library builds use Angular's compiler with partial compilation. They are internal
-workspace libraries; publishing npm packages is not configured. Their federation
-mapping version is `1.0.0` in `tools/federation.config.mjs`; change that version
-consistently across deployments if the shared APIs become incompatible.
+After the initial rollout, component edits under `apps/ui-remote/src/lib/`
+trigger only the `ui-remote` build in affected CI. Refresh the page to load the
+updated components. UI-only releases should preserve the exposure names and
+component inputs that consumers use.
 
 ## Nx commands
 
 ```bash
-npm run typecheck       # All five projects, without emitting files
+npm run typecheck       # All projects, without emitting files
 npm run lint            # TypeScript, external and inline Angular templates
 npm run test:ci         # All five Vitest suites, no watch mode
-npm run build           # Build libraries, then all three production apps
+npm run build           # Build libraries and the four production applications
 npm run graph           # Interactive Nx project graph
 npx nx build mfe1        # Build one remote and its library dependencies
 npx nx test lib-core     # Test one library
@@ -94,12 +93,12 @@ npx nx affected -t lint,test,build --base=origin/develop
 ```
 
 Nx caches builds, type checks, linting and tests in `.nx/cache` and invalidates
-consumers when library inputs change. `host`, `mfe1`, and `mfe2` explicitly depend
-on both libraries in their project configuration. A second unchanged build should
-report cache hits. Serve targets are continuous and are not cached.
+consumers when library inputs change. `host`, `mfe1`, and `mfe2` depend on
+`lib-core` and `ui-runtime`. A second unchanged build should report cache hits.
+Serve targets are continuous and are not cached.
 
 Production outputs are `dist/angular-github-actions/browser` for the host and
-`dist/apps/mfe1/browser`, `dist/apps/mfe2/browser` for the remotes.
+`dist/apps/<project>/browser` for each remote.
 Development builds use `dist/dev/<app>` so live dev servers do not overwrite
 production artifacts.
 
@@ -115,22 +114,25 @@ npx playwright install chromium
 npm run e2e
 ```
 
-`build:pages` builds all three apps with `baseHref: './'`, then places the remotes
-under the host output and writes a same-origin runtime manifest:
+`build:pages` builds all four apps with `baseHref: './'`, then places the remotes
+under the host output and writes relative runtime manifests:
 
 ```text
 dist/angular-github-actions/browser/
   index.html
   remoteEntry.json
   federation.manifest.json
+  ui-federation.manifest.json
   remotes/
     mfe1/remoteEntry.json
     mfe2/remoteEntry.json
+    lib-ui/remoteEntry.json
 ```
 
 `npm run e2e` starts a static preview automatically at
 `http://127.0.0.1:4400/angular-github-actions/cit/`. It tests both remotes, shared
-state across remote navigation, route refresh, and standalone remote launches.
+state across remote navigation, route refresh, standalone remote launches, and
+fallback behavior when the UI remote is unavailable.
 The test uses a real subfolder to catch base-path regressions.
 
 If Google Chrome is already installed, `PLAYWRIGHT_CHANNEL=chrome npm run e2e`
@@ -147,17 +149,6 @@ To deploy remotes separately later, replace their URLs in the deployed
 `federation.manifest.json` and configure CORS on the remote servers.
 
 ## Existing GitHub Actions integration
-
-`.github/workflows/angular-ci.yml` keeps the current PR triggers, check ordering,
-artifact names, deployment jobs and environment settings. The existing npm
-commands now check all five projects through Nx. Nx caching is local to each
-runner; shared remote caching is not configured. Existing npm download caching
-is retained. The build job compiles all apps, installs Chromium and
-runs the federation browser tests before uploading the artifact.
-
-The Pages artifact path remains `dist/angular-github-actions/browser`, so existing
-folder deployment steps copy the host **and both remotes** together. No additional
-workflow, deployment provider, or approval rule is introduced by this migration.
 
 The `.github/workflows/nx-multi-runner-ci.yml` runners compare the PR event's base
 SHA with its checked-out merge SHA (`github.sha`). Both references are fixed for
@@ -177,6 +168,7 @@ runners; they are not a cache.
 
 Deployments replace affected applications in the selected environment and retain
 its other applications from the existing `gh-pages` site. Host updates recreate
-the clean-route entry pages and relative federation manifest. A new environment
-needs a complete host + mfe1 + mfe2 deployment first; an incomplete first deployment
-fails instead of publishing a broken site.
+the clean-route entry pages and relative federation manifests. The first
+runtime UI rollout in each environment deploys the host, both MFEs, and
+`ui-remote` together. A subsequent UI-only artifact updates `remotes/lib-ui/`
+in that environment.

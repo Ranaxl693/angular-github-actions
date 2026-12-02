@@ -2,11 +2,11 @@ import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { inject } from '@angular/core';
 import { WorkspaceState } from '@workspace/lib-core';
-import { Card } from '@workspace/lib-ui';
+import { RuntimeCard } from '@workspace/ui-runtime';
 import { environment } from '../environments/environment';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, Card],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, RuntimeCard],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

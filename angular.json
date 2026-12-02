@@ -406,6 +406,117 @@
         }
       }
     },
+    "ui-remote": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/ui-remote",
+      "sourceRoot": "apps/ui-remote/src",
+      "prefix": "app",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "ui-remote:esbuild:development",
+            "tsConfig": "apps/ui-remote/tsconfig.spec.json"
+          }
+        },
+        "esbuild": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/ui-remote/src/main.ts",
+            "tsConfig": "apps/ui-remote/tsconfig.app.json",
+            "polyfills": ["es-module-shims"],
+            "outputPath": "dist/apps/ui-remote"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "outputPath": "dist/dev/ui-remote"
+            },
+            "pages": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "baseHref": "./"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "cacheExternalArtifacts": true,
+            "tsConfig": "apps/ui-remote/tsconfig.federation.json"
+          },
+          "configurations": {
+            "production": {
+              "target": "ui-remote:esbuild:production"
+            },
+            "development": {
+              "target": "ui-remote:esbuild:development"
+            },
+            "pages": {
+              "target": "ui-remote:esbuild:pages"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve-original": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "ui-remote:esbuild:production"
+            },
+            "development": {
+              "buildTarget": "ui-remote:esbuild:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4203
+          }
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "target": "ui-remote:serve-original:development",
+            "tsConfig": "apps/ui-remote/tsconfig.federation.json",
+            "rebuildDelay": 500,
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "port": 0
+          }
+        }
+      }
+    },
     "lib-core": {
       "projectType": "library",
       "root": "libs/lib-core",
@@ -416,20 +527,6 @@
           "options": {
             "buildTarget": "host:esbuild:development",
             "tsConfig": "libs/lib-core/tsconfig.spec.json"
-          }
-        }
-      }
-    },
-    "lib-ui": {
-      "projectType": "library",
-      "root": "libs/lib-ui",
-      "sourceRoot": "libs/lib-ui/src",
-      "architect": {
-        "test": {
-          "builder": "@angular/build:unit-test",
-          "options": {
-            "buildTarget": "host:esbuild:development",
-            "tsConfig": "libs/lib-ui/tsconfig.spec.json"
           }
         }
       }

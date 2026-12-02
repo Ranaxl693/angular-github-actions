@@ -1,7 +1,8 @@
 import { APP_BASE_HREF } from '@angular/common';
 import { ApplicationConfig, DOCUMENT, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import type { NativeFederationResult } from '@angular-architects/native-federation';
+import { provideUiRemote } from '@workspace/ui-runtime';
 import { routes } from './app.routes';
 
 export const appConfig = (federation: NativeFederationResult): ApplicationConfig => ({
@@ -13,6 +14,7 @@ export const appConfig = (federation: NativeFederationResult): ApplicationConfig
       useFactory: (document: Document) => new URL(document.baseURI).pathname,
       deps: [DOCUMENT],
     },
-    provideRouter(routes(federation)),
+    provideRouter(routes(federation), withComponentInputBinding()),
+    provideUiRemote(federation),
   ],
 });

@@ -1,0 +1,59 @@
+{
+  "name": "ui-remote",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "root": "apps/ui-remote",
+  "sourceRoot": "apps/ui-remote/src",
+  "projectType": "application",
+  "tags": ["type:app"],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p apps/ui-remote/tsconfig.app.json"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"apps/ui-remote/src/**/*.{ts,html}\" --max-warnings=0"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ng test ui-remote --watch=false"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ng build ui-remote",
+        "outputPath": "dist/apps/ui-remote",
+        "forwardAllArgs": false
+      },
+      "defaultConfiguration": "production",
+      "outputs": ["{options.outputPath}"],
+      "configurations": {
+        "production": {
+          "command": "ng build ui-remote --configuration production",
+          "outputPath": "dist/apps/ui-remote"
+        },
+        "development": {
+          "command": "ng build ui-remote --configuration development",
+          "outputPath": "dist/dev/ui-remote"
+        },
+        "pages": {
+          "command": "ng build ui-remote --configuration pages",
+          "outputPath": "dist/apps/ui-remote"
+        }
+      }
+    },
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ng serve ui-remote"
+      },
+      "continuous": true
+    }
+  }
+}

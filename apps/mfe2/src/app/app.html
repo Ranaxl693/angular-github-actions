@@ -1,9 +1,15 @@
-<app-ui-card title="MFE 2 · Selection">
+<app-runtime-card title="MFE 2 · Selection" [body]="selectionBody" [loader]="uiRemoteLoader()" />
+
+<ng-template #selectionBody>
   <p>This selection summary is loaded from the mfe2 remote.</p>
   <p>Incremental cache test: MFE 2 changed alongside MFE 1.</p>
   <p>
     Selected items: <strong data-testid="selection-count">{{ workspace.selectedCount() }}</strong>
   </p>
-  <button type="button" (click)="workspace.clear()">Clear selection</button>
+  <app-runtime-button
+    label="Clear selection"
+    [loader]="uiRemoteLoader()"
+    (pressed)="workspace.clear()"
+  />
   <p>Add items in MFE 1, then return here. The count is shared through lib-core.</p>
-</app-ui-card>
+</ng-template>
