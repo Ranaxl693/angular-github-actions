@@ -109,12 +109,21 @@
       "strictVersion": true,
       "version": "1.0.0",
       "bundle": "mapping-bundle"
+    },
+    {
+      "packageName": "@workspace/lib-ui-runtime",
+      "outFileName": "_workspace_lib_ui_runtime-MEM6SJAT.js",
+      "requiredVersion": "1.0.0",
+      "singleton": true,
+      "strictVersion": true,
+      "version": "1.0.0",
+      "bundle": "mapping-bundle"
     }
   ],
   "exposes": [
     {
       "key": "./Component",
-      "outFileName": "Component-HGDOZW6G.js"
+      "outFileName": "Component-BHFVE25X.js"
     }
   ],
   "chunks": {
