@@ -1,0 +1,105 @@
+name: Roll back shared UI release
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to update
+        type: choice
+        required: true
+        options: [CIT, DEV, SIT, PROD]
+      release:
+        description: Retained UI release ID (SHA-run-attempt)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages-ui-rollback
+      cancel-in-progress: false
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      SELECTED_ENVIRONMENT: ${{ inputs.environment }}
+      UI_RELEASE: ${{ inputs.release }}
+      SITE_ROOT: ${{ github.workspace }}/deployment-state
+      PUBLISH_ROOT: ${{ runner.temp }}/pages-site
+    steps:
+      - name: Checkout release tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: deployment-tools
+          persist-credentials: false
+
+      - name: Checkout saved site
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: deployment-state
+
+      - name: Switch manifest pointers without rebuilding
+        run: |
+          python3 - <<'PYTHON'
+          import os
+          import shutil
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path(os.environ['GITHUB_WORKSPACE']) / 'deployment-tools' / 'tools'))
+          from ui_release import select_ui_release, write_ui_manifests
+          folders = dict(CIT='cit', DEV='dev', SIT='sit', QA='qa', PROD='production')
+          site = Path(os.environ['SITE_ROOT'])
+          publish = Path(os.environ['PUBLISH_ROOT'])
+          if site.is_symlink() or any(path.is_symlink() for path in site.rglob('*')):
+              raise RuntimeError('Saved site must not contain symbolic links')
+          selected = site / folders[os.environ['SELECTED_ENVIRONMENT']]
+          entry = select_ui_release(selected, os.environ['UI_RELEASE'])
+          write_ui_manifests(selected, entry)
+          for folder in folders.values():
+              if (site / folder).is_dir():
+                  shutil.copytree(site / folder, publish / folder)
+          print(f'Selected UI release: {entry}')
+          PYTHON
+
+      - name: Check that the saved site has not advanced
+        working-directory: deployment-state
+        run: |
+          git fetch origin gh-pages
+          test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload complete Pages site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/pages-site
+
+      - name: Deploy selected UI release
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Save rollback state
+        working-directory: deployment-state
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- cit dev sit qa production 2>/dev/null || {
+            for folder in cit dev sit qa production; do
+              if [[ -d "$folder" ]]; then git add -- "$folder"; fi
+            done
+          }
+          if ! git diff --cached --quiet; then
+            git commit -m "Roll back shared UI in $SELECTED_ENVIRONMENT to $UI_RELEASE"
+            git push origin HEAD:gh-pages
+          fi
