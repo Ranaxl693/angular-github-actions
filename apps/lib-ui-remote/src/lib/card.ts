@@ -13,7 +13,7 @@ import { Component, input } from '@angular/core';
       padding: 1.4rem;
       border: 1px solid #d8dfeb;
       border-radius: 1rem;
-      background: #f7f7f7;
+      background: #f4f4f4;
     }
     h2 {
       margin-top: 0;
