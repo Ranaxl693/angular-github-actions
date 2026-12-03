@@ -127,6 +127,9 @@ jobs:
         run: |
           set -euo pipefail
           npm run --silent affected:projects | tee "$RUNNER_TEMP/affected-projects.json"
+      - name: Verify immutable UI release lifecycle
+        run: python3 -m unittest discover -s tools -p test_ui_release.py
+
       - name: Verify independent UI artifact packaging
         shell: bash
         run: |
@@ -230,6 +233,13 @@ jobs:
           name: angular-pr-build
           path: pr-build
 
+      - name: Checkout release management tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: deployment-tools
+          persist-credentials: false
+
       - name: Checkout saved Pages site
         uses: actions/checkout@v4
         with:
@@ -271,7 +281,7 @@ jobs:
               shutil.copytree(target, assembled)
           else:
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
-          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
+          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -280,6 +290,13 @@ jobs:
                   shutil.copytree(source, destination)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+
+          import sys
+          sys.path.insert(0, str(Path(os.environ['GITHUB_WORKSPACE']) / 'deployment-tools' / 'tools'))
+          from ui_release import publish_ui_release, write_ui_manifests
+          release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
+          ui_entry = publish_ui_release(assembled, artifact, release)
+          print(f'Active UI entry: {ui_entry}')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
               raise RuntimeError('Host must be built with --base-href ./')
@@ -289,11 +306,7 @@ jobs:
           import json
           manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-          (assembled / 'ui-federation.manifest.json').write_text(
-              json.dumps({'lib-ui': './remotes/lib-ui/remoteEntry.json'}, indent=2) + '\n')
-          for remote in ('mfe1', 'mfe2'):
-              (assembled / 'remotes' / remote / 'ui-federation.manifest.json').write_text(
-                  json.dumps({'lib-ui': '../lib-ui/remoteEntry.json'}, indent=2) + '\n')
+          write_ui_manifests(assembled, ui_entry)
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(assembled, target)
@@ -384,6 +397,13 @@ jobs:
           name: angular-pr-build
           path: pr-build
 
+      - name: Checkout release management tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: deployment-tools
+          persist-credentials: false
+
       - name: Checkout saved Pages site
         uses: actions/checkout@v4
         with:
@@ -425,7 +445,7 @@ jobs:
               shutil.copytree(target, assembled)
           else:
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
-          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
+          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -434,6 +454,13 @@ jobs:
                   shutil.copytree(source, destination)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+
+          import sys
+          sys.path.insert(0, str(Path(os.environ['GITHUB_WORKSPACE']) / 'deployment-tools' / 'tools'))
+          from ui_release import publish_ui_release, write_ui_manifests
+          release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
+          ui_entry = publish_ui_release(assembled, artifact, release)
+          print(f'Active UI entry: {ui_entry}')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
               raise RuntimeError('Host must be built with --base-href ./')
@@ -443,11 +470,7 @@ jobs:
           import json
           manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-          (assembled / 'ui-federation.manifest.json').write_text(
-              json.dumps({'lib-ui': './remotes/lib-ui/remoteEntry.json'}, indent=2) + '\n')
-          for remote in ('mfe1', 'mfe2'):
-              (assembled / 'remotes' / remote / 'ui-federation.manifest.json').write_text(
-                  json.dumps({'lib-ui': '../lib-ui/remoteEntry.json'}, indent=2) + '\n')
+          write_ui_manifests(assembled, ui_entry)
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(assembled, target)
@@ -538,6 +561,13 @@ jobs:
           name: angular-pr-build
           path: pr-build
 
+      - name: Checkout release management tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: deployment-tools
+          persist-credentials: false
+
       - name: Checkout saved Pages site
         uses: actions/checkout@v4
         with:
@@ -579,7 +609,7 @@ jobs:
               shutil.copytree(target, assembled)
           else:
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
-          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
+          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -588,6 +618,13 @@ jobs:
                   shutil.copytree(source, destination)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+
+          import sys
+          sys.path.insert(0, str(Path(os.environ['GITHUB_WORKSPACE']) / 'deployment-tools' / 'tools'))
+          from ui_release import publish_ui_release, write_ui_manifests
+          release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
+          ui_entry = publish_ui_release(assembled, artifact, release)
+          print(f'Active UI entry: {ui_entry}')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
               raise RuntimeError('Host must be built with --base-href ./')
@@ -597,11 +634,7 @@ jobs:
           import json
           manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-          (assembled / 'ui-federation.manifest.json').write_text(
-              json.dumps({'lib-ui': './remotes/lib-ui/remoteEntry.json'}, indent=2) + '\n')
-          for remote in ('mfe1', 'mfe2'):
-              (assembled / 'remotes' / remote / 'ui-federation.manifest.json').write_text(
-                  json.dumps({'lib-ui': '../lib-ui/remoteEntry.json'}, indent=2) + '\n')
+          write_ui_manifests(assembled, ui_entry)
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(assembled, target)
@@ -692,6 +725,13 @@ jobs:
           name: angular-pr-build
           path: pr-build
 
+      - name: Checkout release management tools
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: deployment-tools
+          persist-credentials: false
+
       - name: Checkout saved Pages site
         uses: actions/checkout@v4
         with:
@@ -733,7 +773,7 @@ jobs:
               shutil.copytree(target, assembled)
           else:
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
-          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
+          for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
@@ -742,6 +782,13 @@ jobs:
                   shutil.copytree(source, destination)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+
+          import sys
+          sys.path.insert(0, str(Path(os.environ['GITHUB_WORKSPACE']) / 'deployment-tools' / 'tools'))
+          from ui_release import publish_ui_release, write_ui_manifests
+          release = '-'.join(os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
+          ui_entry = publish_ui_release(assembled, artifact, release)
+          print(f'Active UI entry: {ui_entry}')
           index = (assembled / 'index.html').read_text()
           if '<base href="./">' not in index:
               raise RuntimeError('Host must be built with --base-href ./')
@@ -751,11 +798,7 @@ jobs:
           import json
           manifest = {remote: f'./remotes/{remote}/remoteEntry.json' for remote in ('mfe1', 'mfe2')}
           (assembled / 'federation.manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-          (assembled / 'ui-federation.manifest.json').write_text(
-              json.dumps({'lib-ui': './remotes/lib-ui/remoteEntry.json'}, indent=2) + '\n')
-          for remote in ('mfe1', 'mfe2'):
-              (assembled / 'remotes' / remote / 'ui-federation.manifest.json').write_text(
-                  json.dumps({'lib-ui': '../lib-ui/remoteEntry.json'}, indent=2) + '\n')
+          write_ui_manifests(assembled, ui_entry)
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(assembled, target)
