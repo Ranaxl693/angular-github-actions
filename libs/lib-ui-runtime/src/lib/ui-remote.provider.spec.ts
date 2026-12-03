@@ -11,7 +11,7 @@ describe('UI remote loader', () => {
     vi.unstubAllGlobals();
   });
 
-  function setup() {
+  function setup(releaseManifest?: string) {
     const loadRemoteModule = vi.fn().mockResolvedValue({ Card });
     const runtime = { loadRemoteModule };
     const initRemoteEntry = vi.fn().mockResolvedValue(runtime);
@@ -21,7 +21,7 @@ describe('UI remote loader', () => {
     });
     vi.stubGlobal('fetch', fetchManifest);
     TestBed.configureTestingModule({
-      providers: [provideUiRemote({ initRemoteEntry } as unknown as NativeFederationResult)],
+      providers: [provideUiRemote({ initRemoteEntry } as unknown as NativeFederationResult, releaseManifest)],
     });
     return { load: TestBed.inject(UI_REMOTE_LOADER), fetchManifest, initRemoteEntry, loadRemoteModule };
   }
@@ -35,6 +35,30 @@ describe('UI remote loader', () => {
     expect(fetchManifest).toHaveBeenCalledTimes(1);
     expect(initRemoteEntry).toHaveBeenCalledTimes(1);
     expect(loadRemoteModule).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves the release version supplied by the manifest', async () => {
+    const manifest = new URL('remotes/lib-ui/ui-federation.manifest.json', document.baseURI);
+    const { load, fetchManifest, initRemoteEntry } = setup(manifest.href);
+    fetchManifest.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ 'lib-ui': './remoteEntry.json?v=release1' }),
+    });
+    await load('Card');
+    expect(initRemoteEntry).toHaveBeenCalledWith(
+      new URL('./remoteEntry.json?v=release1', manifest).href,
+      'lib-ui',
+    );
+  });
+
+  it('uses the legacy manifest if the UI owner has not published its manifest yet', async () => {
+    const { load, fetchManifest } = setup('./remotes/lib-ui/ui-federation.manifest.json');
+    fetchManifest.mockResolvedValueOnce({ ok: false, status: 404 });
+    expect(await load('Card')).toBe(Card);
+    expect(fetchManifest.mock.calls.map(([url]) => String(url))).toEqual([
+      new URL('./remotes/lib-ui/ui-federation.manifest.json', document.baseURI).href,
+      new URL('ui-federation.manifest.json', document.baseURI).href,
+    ]);
   });
 
   it('allows a subsequent request after manifest failure', async () => {

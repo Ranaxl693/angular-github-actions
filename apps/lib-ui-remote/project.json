@@ -43,7 +43,7 @@
           "outputPath": "dist/dev/lib-ui-remote"
         },
         "pages": {
-          "command": "ng build lib-ui-remote --configuration pages",
+          "command": "ng build lib-ui-remote --configuration pages && node apps/lib-ui-remote/write-release-manifest.mjs",
           "outputPath": "dist/apps/lib-ui-remote"
         }
       }

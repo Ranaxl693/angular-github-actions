@@ -1,5 +1,5 @@
-import { initFederation } from '@angular-architects/native-federation';
+import { initializeApps } from './app-federation';
 
-initFederation('federation.manifest.json')
+initializeApps()
   .then((federation) => import('./bootstrap').then(({ bootstrap }) => bootstrap(federation)))
   .catch((error: unknown) => console.error('Federation bootstrap failed', error));

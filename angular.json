@@ -90,6 +90,9 @@
               ]
             },
             "pages": {
+              "define": {
+                "UI_RELEASE_MANIFEST": "\"./remotes/lib-ui/ui-federation.manifest.json\""
+              },
               "budgets": [
                 {
                   "type": "initial",
@@ -230,6 +233,9 @@
               "outputPath": "dist/dev/mfe1"
             },
             "pages": {
+              "define": {
+                "UI_RELEASE_MANIFEST": "\"../lib-ui/ui-federation.manifest.json\""
+              },
               "budgets": [
                 {
                   "type": "initial",
@@ -352,6 +358,9 @@
               "outputPath": "dist/dev/mfe2"
             },
             "pages": {
+              "define": {
+                "UI_RELEASE_MANIFEST": "\"../lib-ui/ui-federation.manifest.json\""
+              },
               "budgets": [
                 {
                   "type": "initial",
