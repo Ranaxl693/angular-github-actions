@@ -91,3 +91,27 @@ for (const [asset, path] of [
     await expect(page.locator('app-ui-card')).toHaveCount(0);
   });
 }
+
+test('direct MFE1 entry defers MFE2 and reuses UI exposures on navigation', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+  const mfe2Entries = () => requests.filter((path) => path.endsWith('/remotes/mfe2/remoteEntry.json'));
+  const uiModules = () => requests.filter((path) => /\/remotes\/lib-ui\/(?:Button|Card)-[^/]+\.js$/.test(path));
+
+  await page.goto('mfe1/');
+  await page.locator('app-ui-card app-ui-button button').first().click();
+  await expect(page.getByTestId('host-count')).toHaveText('1');
+  expect(mfe2Entries()).toHaveLength(0);
+  const initialUi = uiModules();
+  expect(initialUi.some((path) => path.includes('/Button-'))).toBe(true);
+  expect(initialUi.some((path) => path.includes('/Card-'))).toBe(true);
+
+  await page.getByRole('link', { name: 'MFE 2 · Selection' }).click();
+  await expect(page.getByTestId('selection-count')).toHaveText('1');
+  await page.locator('app-ui-button button').click();
+  await expect(page.getByTestId('host-count')).toHaveText('0');
+  await page.getByRole('link', { name: 'MFE 1 · Products' }).click();
+  await expect(page.locator('app-ui-button button').first()).toBeVisible();
+  expect(mfe2Entries()).toHaveLength(1);
+  expect(uiModules()).toEqual(initialUi);
+});

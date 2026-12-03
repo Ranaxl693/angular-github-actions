@@ -7,7 +7,7 @@ export type UiRemoteLoader = (name: UiComponent) => Promise<Type<unknown>>;
 
 export const UI_REMOTE_LOADER = new InjectionToken<UiRemoteLoader>('UI remote loader');
 
-export function provideUiRemote(federation: NativeFederationResult): Provider {
+export function provideUiRemote(federation: NativeFederationResult, releaseManifest?: string): Provider {
   return {
     provide: UI_REMOTE_LOADER,
     useFactory: (): UiRemoteLoader => {
@@ -17,7 +17,7 @@ export function provideUiRemote(federation: NativeFederationResult): Provider {
       return (name) => {
         const cached = components.get(name);
         if (cached) return cached;
-        const initialized = (remote ??= registerUiRemote(federation, document.baseURI).catch(
+        const initialized = (remote ??= registerUiRemote(federation, document.baseURI, releaseManifest).catch(
           (error: unknown) => {
             remote = undefined;
             throw error;
@@ -36,9 +36,15 @@ export function provideUiRemote(federation: NativeFederationResult): Provider {
   };
 }
 
-async function registerUiRemote(federation: NativeFederationResult, baseUrl: string) {
-  const manifest = new URL('ui-federation.manifest.json', baseUrl);
-  const response = await fetch(manifest, { cache: 'no-cache' });
+async function registerUiRemote(federation: NativeFederationResult, baseUrl: string, releaseManifest?: string) {
+  const legacyManifest = new URL('ui-federation.manifest.json', baseUrl);
+  let manifest = releaseManifest ? new URL(releaseManifest, baseUrl) : legacyManifest;
+  let response = await fetch(manifest, { cache: 'no-cache' });
+  // A new shell can run alongside an older UI release during an independent rollout.
+  if (releaseManifest && response.status === 404) {
+    manifest = legacyManifest;
+    response = await fetch(manifest, { cache: 'no-cache' });
+  }
   if (!response.ok) {
     throw new Error(`Failed to load UI federation manifest: ${response.status}`);
   }
@@ -49,8 +55,8 @@ async function registerUiRemote(federation: NativeFederationResult, baseUrl: str
   }
 
   const remoteEntry = new URL(entry, manifest);
-  // Discover the current deployment once per page even when Pages caches remoteEntry.json.
-  remoteEntry.searchParams.set('v', String(Date.now()));
+  // Older hosts and standalone dev servers still publish an unversioned entry.
+  if (!remoteEntry.searchParams.has('v')) remoteEntry.searchParams.set('v', String(Date.now()));
   return federation.initRemoteEntry(remoteEntry.href, 'lib-ui');
 }
 
