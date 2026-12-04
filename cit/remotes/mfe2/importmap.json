@@ -8,6 +8,7 @@
     "@angular/core/primitives/event-dispatch": "_angular_core_primitives_event_dispatch.nIe5r2mkhi.js",
     "@angular/core/primitives/signals": "_angular_core_primitives_signals.eVqlcp4w0U.js",
     "@angular/core/rxjs-interop": "_angular_core_rxjs_interop.W8y9SPFCuE.js",
+    "dayjs": "dayjs.DAGN0IwPEd.js",
     "rxjs": "rxjs.joDRaYzmH-.js",
     "rxjs/operators": "rxjs_operators.COEUE-FlrX.js",
     "tslib": "tslib.KKUV5ZoaNv.js",

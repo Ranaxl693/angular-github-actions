@@ -75,6 +75,15 @@
       "bundle": "browser-angular_core"
     },
     {
+      "packageName": "dayjs",
+      "outFileName": "dayjs.DAGN0IwPEd.js",
+      "requiredVersion": "1.11.12",
+      "singleton": true,
+      "strictVersion": true,
+      "version": "1.11.12",
+      "bundle": "browser-dayjs"
+    },
+    {
       "packageName": "rxjs",
       "outFileName": "rxjs.joDRaYzmH-.js",
       "requiredVersion": "~7.8.0",
@@ -123,7 +132,7 @@
   "exposes": [
     {
       "key": "./Component",
-      "outFileName": "Component-55GWU5PP.js"
+      "outFileName": "Component-JK7ZUQJS.js"
     }
   ],
   "chunks": {
