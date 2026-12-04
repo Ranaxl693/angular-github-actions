@@ -55,5 +55,6 @@
       },
       "continuous": true
     }
-  }
+  },
+  "implicitDependencies": ["angular-toolchain"]
 }
