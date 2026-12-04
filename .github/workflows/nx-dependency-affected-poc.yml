@@ -1,0 +1,80 @@
+name: Nx dependency affected POC
+on:
+  push:
+    branches: [poc/nx-dependency-affected]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dependency-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [undici, angular, rxjs]
+    env:
+      NX_DAEMON: 'false'
+      NX_CLOUD: 'false'
+      SCENARIO: ${{ matrix.scenario }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Baseline and dependency-only change
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "Nx POC"
+          git config user.email "nx-poc@example.invalid"
+          git rev-parse HEAD > "$RUNNER_TEMP/base"
+          npx nx show projects --json > "$RUNNER_TEMP/all.json"
+          npx nx graph --file="$RUNNER_TEMP/graph.json"
+          case "$SCENARIO" in
+            undici)
+              npm update undici --package-lock-only --ignore-scripts
+              ;;
+            angular)
+              npm update @angular/core @angular/common @angular/compiler @angular/forms @angular/platform-browser @angular/router @angular/compiler-cli --package-lock-only --ignore-scripts
+              ;;
+            rxjs)
+              npm update rxjs --package-lock-only --ignore-scripts
+              ;;
+          esac
+          git diff --stat
+          if git diff --quiet -- package.json package-lock.json; then
+            echo "::warning::No newer compatible resolution found; scenario inconclusive."
+            echo "No dependency change for $SCENARIO" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git diff -- package.json package-lock.json > "$RUNNER_TEMP/dependency.diff"
+          git add package.json package-lock.json
+          git commit -m "Temporary runner-only dependency experiment: $SCENARIO"
+          echo "CHANGED=true" >> "$GITHUB_ENV"
+          npm ci
+      - name: Affected projects and build
+        if: env.CHANGED == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(cat "$RUNNER_TEMP/base")"
+          npx nx show projects --affected --base="$base" --head=HEAD --json | tee "$RUNNER_TEMP/affected.json"
+          npx nx show projects --affected --with-target=build --base="$base" --head=HEAD --json | tee "$RUNNER_TEMP/buildable.json"
+          node -e 'const fs=require("fs"),p=process.env.RUNNER_TEMP,a=JSON.parse(fs.readFileSync(p+"/all.json")),b=JSON.parse(fs.readFileSync(p+"/affected.json")); console.log("Unaffected:",a.filter(x=>!b.includes(x)));fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,"Affected: "+b.join(", ")+"\n\nUnaffected: "+a.filter(x=>!b.includes(x)).join(", ")+"\n")'
+          time npx nx affected -t build --base="$base" --head=HEAD --configuration=pages --outputStyle=static --skip-nx-cache
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nx-poc-${{ matrix.scenario }}
+          path: |
+            ${{ runner.temp }}/all.json
+            ${{ runner.temp }}/graph.json
+            ${{ runner.temp }}/affected.json
+            ${{ runner.temp }}/buildable.json
+            ${{ runner.temp }}/dependency.diff
+          if-no-files-found: ignore
