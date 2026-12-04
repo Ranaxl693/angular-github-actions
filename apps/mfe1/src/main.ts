@@ -1,3 +1,4 @@
+// nx-ignore-next-line -- build-tool package; the runtime edge comes from federation-runtime
 import { initFederation } from '@angular-architects/native-federation';
 
 initFederation()

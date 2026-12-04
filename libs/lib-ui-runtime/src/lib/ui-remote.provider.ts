@@ -1,5 +1,6 @@
 import { DOCUMENT, inject, InjectionToken } from '@angular/core';
 import type { Provider, Type } from '@angular/core';
+// nx-ignore-next-line -- build-tool package; the runtime edge comes from federation-runtime
 import type { NativeFederationResult } from '@angular-architects/native-federation';
 
 type UiComponent = string;

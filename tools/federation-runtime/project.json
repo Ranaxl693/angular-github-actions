@@ -1,7 +1,7 @@
 {
-  "name": "angular-toolchain",
+  "name": "federation-runtime",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "root": "tools/angular-toolchain",
+  "root": "tools/federation-runtime",
   "projectType": "library",
   "tags": ["type:tooling"],
   "targets": {}

@@ -56,5 +56,5 @@
       "continuous": true
     }
   },
-  "implicitDependencies": ["lib-core", "lib-ui-runtime"]
+  "implicitDependencies": ["lib-core", "lib-ui-runtime", "federation-runtime"]
 }

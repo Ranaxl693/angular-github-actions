@@ -1,6 +1,7 @@
 import { APP_BASE_HREF } from '@angular/common';
 import { ApplicationConfig, DOCUMENT, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
+// nx-ignore-next-line -- build-tool package; the runtime edge comes from federation-runtime
 import type { NativeFederationResult } from '@angular-architects/native-federation';
 import { provideUiRemote } from '@workspace/lib-ui-runtime';
 import { routes } from './app.routes';
