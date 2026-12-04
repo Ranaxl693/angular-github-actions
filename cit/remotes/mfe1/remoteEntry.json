@@ -75,6 +75,15 @@
       "bundle": "browser-angular_core"
     },
     {
+      "packageName": "clsx",
+      "outFileName": "clsx.N8q0JqAG5m.js",
+      "requiredVersion": "2.1.1",
+      "singleton": true,
+      "strictVersion": true,
+      "version": "2.1.1",
+      "bundle": "browser-clsx"
+    },
+    {
       "packageName": "rxjs",
       "outFileName": "rxjs.joDRaYzmH-.js",
       "requiredVersion": "~7.8.0",
@@ -112,7 +121,7 @@
     },
     {
       "packageName": "@workspace/lib-ui-runtime",
-      "outFileName": "_workspace_lib_ui_runtime-QR6PVSMV.js",
+      "outFileName": "_workspace_lib_ui_runtime-MEM6SJAT.js",
       "requiredVersion": "1.0.0",
       "singleton": true,
       "strictVersion": true,
@@ -123,7 +132,7 @@
   "exposes": [
     {
       "key": "./Component",
-      "outFileName": "Component-BHFVE25X.js"
+      "outFileName": "Component-S3WZ2JAN.js"
     }
   ],
   "chunks": {
