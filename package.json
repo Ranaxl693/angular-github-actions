@@ -60,6 +60,7 @@
   "overrides": {
     "nx": {
       "undici": "^7.29.1"
-    }
+    },
+    "postcss": "8.5.34"
   }
 }
