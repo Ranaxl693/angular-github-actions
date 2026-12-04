@@ -56,8 +56,5 @@
     "nx": {
       "undici": "^7.29.1"
     }
-  },
-  "nx": {
-    "includedScripts": []
   }
 }
