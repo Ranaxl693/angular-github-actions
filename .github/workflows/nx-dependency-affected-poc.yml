@@ -1,4 +1,5 @@
 name: Nx dependency affected POC
+# Validate dependency-only changes in isolated runner jobs.
 on:
   push:
     branches: [poc/nx-dependency-affected]
