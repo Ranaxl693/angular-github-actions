@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+// nx-ignore-next-line -- build-tool package; the runtime edge comes from federation-runtime
 import type { NativeFederationResult } from '@angular-architects/native-federation';
+// nx-ignore-next-line -- test tool, not shipped to the browser
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { provideUiRemote, UI_REMOTE_LOADER } from './ui-remote.provider';
 

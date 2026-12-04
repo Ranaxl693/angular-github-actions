@@ -4,9 +4,7 @@
   "root": "libs/lib-ui-runtime",
   "sourceRoot": "libs/lib-ui-runtime/src",
   "projectType": "library",
-  "tags": [
-    "type:lib"
-  ],
+  "tags": ["type:lib"],
   "targets": {
     "typecheck": {
       "executor": "nx:run-commands",
@@ -26,5 +24,6 @@
         "command": "ng test lib-ui-runtime --watch=false"
       }
     }
-  }
+  },
+  "implicitDependencies": ["federation-runtime"]
 }

@@ -1,0 +1,9 @@
+{
+  "name": "federation-runtime",
+  "private": true,
+  "description": "Nx-only marker for affected detection: the native-federation code that ships to the browser. Apps depend on it instead of @angular-architects/native-federation, which also pulls in the build toolchain.",
+  "dependencies": {
+    "@softarc/native-federation-orchestrator": "*",
+    "es-module-shims": "*"
+  }
+}

@@ -1,5 +1,6 @@
 import { inject, type Type } from '@angular/core';
 import type { Routes } from '@angular/router';
+// nx-ignore-next-line -- build-tool package; the runtime edge comes from federation-runtime
 import type { NativeFederationResult } from '@angular-architects/native-federation';
 import { UI_REMOTE_LOADER } from '@workspace/lib-ui-runtime';
 
