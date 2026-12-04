@@ -265,21 +265,20 @@ jobs:
           target = site / folder
           assembled = publish / folder
           host = artifact / 'host'
-          if host.is_dir():
-              shutil.copytree(host, assembled)
-              if (target / 'remotes').is_dir():
-                  shutil.copytree(target / 'remotes', assembled / 'remotes')
-          elif (target / 'index.html').is_file():
+          # Overlay new builds on the deployed folder instead of replacing it, so
+          # hashed chunks from the previous deploy stay reachable for browsers
+          # holding a cached index.html or remoteEntry.json (Pages caches 10 min).
+          if (target / 'index.html').is_file():
               shutil.copytree(target, assembled)
-          else:
+          elif not host.is_dir():
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+          if host.is_dir():
+              shutil.copytree(host, assembled, dirs_exist_ok=True)
           for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
-                  if destination.exists():
-                      shutil.rmtree(destination)
-                  shutil.copytree(source, destination)
+                  shutil.copytree(source, destination, dirs_exist_ok=True)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
           index = (assembled / 'index.html').read_text()
@@ -314,11 +313,16 @@ jobs:
       - name: Upload complete Pages site
         uses: actions/upload-pages-artifact@v4
         with:
+          # One run uploads a Pages artifact per environment and per re-run;
+          # deploy-pages refuses a name that matches more than one artifact.
+          name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pages-site
 
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
 
       - name: Save deployed folders for the next manual run
         working-directory: deployment-state
@@ -419,21 +423,20 @@ jobs:
           target = site / folder
           assembled = publish / folder
           host = artifact / 'host'
-          if host.is_dir():
-              shutil.copytree(host, assembled)
-              if (target / 'remotes').is_dir():
-                  shutil.copytree(target / 'remotes', assembled / 'remotes')
-          elif (target / 'index.html').is_file():
+          # Overlay new builds on the deployed folder instead of replacing it, so
+          # hashed chunks from the previous deploy stay reachable for browsers
+          # holding a cached index.html or remoteEntry.json (Pages caches 10 min).
+          if (target / 'index.html').is_file():
               shutil.copytree(target, assembled)
-          else:
+          elif not host.is_dir():
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+          if host.is_dir():
+              shutil.copytree(host, assembled, dirs_exist_ok=True)
           for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
-                  if destination.exists():
-                      shutil.rmtree(destination)
-                  shutil.copytree(source, destination)
+                  shutil.copytree(source, destination, dirs_exist_ok=True)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
           index = (assembled / 'index.html').read_text()
@@ -468,11 +471,16 @@ jobs:
       - name: Upload complete Pages site
         uses: actions/upload-pages-artifact@v4
         with:
+          # One run uploads a Pages artifact per environment and per re-run;
+          # deploy-pages refuses a name that matches more than one artifact.
+          name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pages-site
 
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
 
       - name: Save deployed folders for the next manual run
         working-directory: deployment-state
@@ -573,21 +581,20 @@ jobs:
           target = site / folder
           assembled = publish / folder
           host = artifact / 'host'
-          if host.is_dir():
-              shutil.copytree(host, assembled)
-              if (target / 'remotes').is_dir():
-                  shutil.copytree(target / 'remotes', assembled / 'remotes')
-          elif (target / 'index.html').is_file():
+          # Overlay new builds on the deployed folder instead of replacing it, so
+          # hashed chunks from the previous deploy stay reachable for browsers
+          # holding a cached index.html or remoteEntry.json (Pages caches 10 min).
+          if (target / 'index.html').is_file():
               shutil.copytree(target, assembled)
-          else:
+          elif not host.is_dir():
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+          if host.is_dir():
+              shutil.copytree(host, assembled, dirs_exist_ok=True)
           for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
-                  if destination.exists():
-                      shutil.rmtree(destination)
-                  shutil.copytree(source, destination)
+                  shutil.copytree(source, destination, dirs_exist_ok=True)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
           index = (assembled / 'index.html').read_text()
@@ -622,11 +629,16 @@ jobs:
       - name: Upload complete Pages site
         uses: actions/upload-pages-artifact@v4
         with:
+          # One run uploads a Pages artifact per environment and per re-run;
+          # deploy-pages refuses a name that matches more than one artifact.
+          name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pages-site
 
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
 
       - name: Save deployed folders for the next manual run
         working-directory: deployment-state
@@ -727,21 +739,20 @@ jobs:
           target = site / folder
           assembled = publish / folder
           host = artifact / 'host'
-          if host.is_dir():
-              shutil.copytree(host, assembled)
-              if (target / 'remotes').is_dir():
-                  shutil.copytree(target / 'remotes', assembled / 'remotes')
-          elif (target / 'index.html').is_file():
+          # Overlay new builds on the deployed folder instead of replacing it, so
+          # hashed chunks from the previous deploy stay reachable for browsers
+          # holding a cached index.html or remoteEntry.json (Pages caches 10 min).
+          if (target / 'index.html').is_file():
               shutil.copytree(target, assembled)
-          else:
+          elif not host.is_dir():
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+          if host.is_dir():
+              shutil.copytree(host, assembled, dirs_exist_ok=True)
           for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
-                  if destination.exists():
-                      shutil.rmtree(destination)
-                  shutil.copytree(source, destination)
+                  shutil.copytree(source, destination, dirs_exist_ok=True)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
           index = (assembled / 'index.html').read_text()
@@ -776,11 +787,16 @@ jobs:
       - name: Upload complete Pages site
         uses: actions/upload-pages-artifact@v4
         with:
+          # One run uploads a Pages artifact per environment and per re-run;
+          # deploy-pages refuses a name that matches more than one artifact.
+          name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pages-site
 
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
 
       - name: Save deployed folders for the next manual run
         working-directory: deployment-state
