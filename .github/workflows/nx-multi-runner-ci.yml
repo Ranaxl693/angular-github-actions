@@ -311,11 +311,16 @@ jobs:
       - name: Upload complete Pages site
         uses: actions/upload-pages-artifact@v4
         with:
+          # One run uploads a Pages artifact per environment and per re-run;
+          # deploy-pages refuses a name that matches more than one artifact.
+          name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pages-site
 
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
 
       - name: Save deployed folders for the next manual run
         working-directory: deployment-state
@@ -464,11 +469,16 @@ jobs:
       - name: Upload complete Pages site
         uses: actions/upload-pages-artifact@v4
         with:
+          # One run uploads a Pages artifact per environment and per re-run;
+          # deploy-pages refuses a name that matches more than one artifact.
+          name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pages-site
 
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
 
       - name: Save deployed folders for the next manual run
         working-directory: deployment-state
@@ -617,11 +627,16 @@ jobs:
       - name: Upload complete Pages site
         uses: actions/upload-pages-artifact@v4
         with:
+          # One run uploads a Pages artifact per environment and per re-run;
+          # deploy-pages refuses a name that matches more than one artifact.
+          name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pages-site
 
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
 
       - name: Save deployed folders for the next manual run
         working-directory: deployment-state
@@ -770,11 +785,16 @@ jobs:
       - name: Upload complete Pages site
         uses: actions/upload-pages-artifact@v4
         with:
+          # One run uploads a Pages artifact per environment and per re-run;
+          # deploy-pages refuses a name that matches more than one artifact.
+          name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/pages-site
 
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ env.SELECTED_ENVIRONMENT }}-${{ github.run_attempt }}
 
       - name: Save deployed folders for the next manual run
         working-directory: deployment-state
