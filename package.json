@@ -30,7 +30,7 @@
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
     "es-module-shims": "^2.8.4",
-    "nanoid": "3.3.19",
+    "nanoid": "3.3.18",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
