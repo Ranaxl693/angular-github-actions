@@ -112,7 +112,7 @@
     },
     {
       "packageName": "@workspace/lib-ui-runtime",
-      "outFileName": "_workspace_lib_ui_runtime-QR6PVSMV.js",
+      "outFileName": "_workspace_lib_ui_runtime-MEM6SJAT.js",
       "requiredVersion": "1.0.0",
       "singleton": true,
       "strictVersion": true,
@@ -123,7 +123,7 @@
   "exposes": [
     {
       "key": "./Component",
-      "outFileName": "Component-I3K43SUN.js"
+      "outFileName": "Component-55GWU5PP.js"
     }
   ],
   "chunks": {
