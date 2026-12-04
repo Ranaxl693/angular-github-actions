@@ -1,0 +1,8 @@
+{
+  "name": "angular-toolchain",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "root": "tools/angular-toolchain",
+  "projectType": "library",
+  "tags": ["type:tooling"],
+  "targets": {}
+}
