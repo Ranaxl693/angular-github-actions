@@ -1,0 +1,109 @@
+diff --git a/node_modules/nx/dist/src/plugins/js/project-graph/affected/lock-file-changes.js b/node_modules/nx/dist/src/plugins/js/project-graph/affected/lock-file-changes.js
+index 8303d87..d032453 100644
+--- a/node_modules/nx/dist/src/plugins/js/project-graph/affected/lock-file-changes.js
++++ b/node_modules/nx/dist/src/plugins/js/project-graph/affected/lock-file-changes.js
+@@ -71,6 +71,14 @@ function changedExternalNodes(changedLockFile, projectGraph, packageJson) {
+     if (!changes.every(file_utils_1.isLockFileChange)) {
+         return null;
+     }
++    // Workspace patch: diff per external node (e.g. `npm:nanoid` vs
++    // `npm:nanoid@3.3.20`) instead of per package name, so bumping one copy of
++    // a package does not also touch unchanged nested copies of it (which would
++    // mark every project reaching them through build tooling as affected).
++    const changedNodeNames = getChangedExternalNodeNames(changedLockFile.file, changes, packageJson, projectGraph.externalNodes ?? {});
++    if (changedNodeNames !== null) {
++        return changedNodeNames;
++    }
+     const changedPackageNames = getChangedPackageNames(changedLockFile.file, changes, packageJson);
+     if (changedPackageNames === null) {
+         return null;
+@@ -81,6 +89,89 @@ function changedExternalNodes(changedLockFile, projectGraph, packageJson) {
+     const { touchedNodeNames, missingPackageNames } = findExternalNodesByPackageName(changedPackageNames, projectGraph.externalNodes ?? {});
+     return missingPackageNames.size > 0 ? null : touchedNodeNames;
+ }
++/**
++ * Workspace patch: precise lock file diff for package-lock.json (v2/v3).
++ *
++ * An install location counts as changed only when its own content
++ * (version/integrity/resolved) differs, or when one of its dependencies now
++ * resolves to different content. Moving the same content to another location
++ * (e.g. postcss's nanoid becoming a nested copy after the root nanoid was
++ * bumped) is not a change. Changed locations are mapped to head external
++ * nodes; the reverse walk then reaches their dependents.
++ *
++ * Null when the precise diff is not possible, so the caller falls back to the
++ * package-name diff.
++ */
++function getChangedExternalNodeNames(file, changes, packageJson, externalNodes) {
++    if (file !== 'package-lock.json') {
++        return null;
++    }
++    try {
++        const touched = new Set();
++        for (const change of changes) {
++            const base = JSON.parse(change.baseContent).packages;
++            const head = JSON.parse(change.headContent).packages;
++            if (!base || !head) {
++                return null;
++            }
++            const { keyMap } = (0, lock_file_1.getLockFileNodesForName)(file, change.headContent, (0, file_hasher_1.hashArray)([change.headContent]), packageJson);
++            const baseSignatures = new Set();
++            for (const path of Object.keys(base)) {
++                if (path)
++                    baseSignatures.add(locationSignature(base, path));
++            }
++            for (const path of Object.keys(head)) {
++                if (!path || !path.includes('node_modules/'))
++                    continue;
++                const signature = locationSignature(head, path);
++                const changed = base[path]
++                    ? locationSignature(base, path) !== signature
++                    : !baseSignatures.has(signature);
++                if (!changed)
++                    continue;
++                const node = keyMap.get(path);
++                if (!node || !externalNodes[node.name]) {
++                    return null;
++                }
++                touched.add(node.name);
++            }
++        }
++        return Array.from(touched);
++    }
++    catch {
++        return null;
++    }
++}
++function packageContent(packages, path) {
++    if (path === null)
++        return 'MISSING';
++    const entry = packages[path];
++    return JSON.stringify([entry.version ?? '', entry.integrity ?? '', entry.resolved ?? '']);
++}
++function resolveDependency(packages, fromPath, name) {
++    let dir = fromPath;
++    while (true) {
++        const candidate = (dir ? `${dir}/` : '') + `node_modules/${name}`;
++        if (packages[candidate])
++            return candidate;
++        if (!dir)
++            return null;
++        const index = dir.lastIndexOf('node_modules/');
++        dir = index <= 0 ? '' : dir.slice(0, index - 1);
++    }
++}
++function locationSignature(packages, path) {
++    const entry = packages[path];
++    const names = new Set([
++        ...Object.keys(entry.dependencies ?? {}),
++        ...Object.keys(entry.optionalDependencies ?? {}),
++        ...Object.keys(entry.peerDependencies ?? {}),
++    ]);
++    const deps = Array.from(names)
++        .sort()
++        .map((name) => [name, packageContent(packages, resolveDependency(packages, path, name))]);
++    return JSON.stringify([packageContent(packages, path), deps]);
++}
+ /**
+  * Parse the base and head revisions of the lock file with Nx's
+  * existing parsers and diff the resulting package -> version maps.
