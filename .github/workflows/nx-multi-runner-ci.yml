@@ -263,21 +263,20 @@ jobs:
           target = site / folder
           assembled = publish / folder
           host = artifact / 'host'
-          if host.is_dir():
-              shutil.copytree(host, assembled)
-              if (target / 'remotes').is_dir():
-                  shutil.copytree(target / 'remotes', assembled / 'remotes')
-          elif (target / 'index.html').is_file():
+          # Overlay new builds on the deployed folder instead of replacing it, so
+          # hashed chunks from the previous deploy stay reachable for browsers
+          # holding a cached index.html or remoteEntry.json (Pages caches 10 min).
+          if (target / 'index.html').is_file():
               shutil.copytree(target, assembled)
-          else:
+          elif not host.is_dir():
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+          if host.is_dir():
+              shutil.copytree(host, assembled, dirs_exist_ok=True)
           for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
-                  if destination.exists():
-                      shutil.rmtree(destination)
-                  shutil.copytree(source, destination)
+                  shutil.copytree(source, destination, dirs_exist_ok=True)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
           index = (assembled / 'index.html').read_text()
@@ -417,21 +416,20 @@ jobs:
           target = site / folder
           assembled = publish / folder
           host = artifact / 'host'
-          if host.is_dir():
-              shutil.copytree(host, assembled)
-              if (target / 'remotes').is_dir():
-                  shutil.copytree(target / 'remotes', assembled / 'remotes')
-          elif (target / 'index.html').is_file():
+          # Overlay new builds on the deployed folder instead of replacing it, so
+          # hashed chunks from the previous deploy stay reachable for browsers
+          # holding a cached index.html or remoteEntry.json (Pages caches 10 min).
+          if (target / 'index.html').is_file():
               shutil.copytree(target, assembled)
-          else:
+          elif not host.is_dir():
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+          if host.is_dir():
+              shutil.copytree(host, assembled, dirs_exist_ok=True)
           for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
-                  if destination.exists():
-                      shutil.rmtree(destination)
-                  shutil.copytree(source, destination)
+                  shutil.copytree(source, destination, dirs_exist_ok=True)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
           index = (assembled / 'index.html').read_text()
@@ -571,21 +569,20 @@ jobs:
           target = site / folder
           assembled = publish / folder
           host = artifact / 'host'
-          if host.is_dir():
-              shutil.copytree(host, assembled)
-              if (target / 'remotes').is_dir():
-                  shutil.copytree(target / 'remotes', assembled / 'remotes')
-          elif (target / 'index.html').is_file():
+          # Overlay new builds on the deployed folder instead of replacing it, so
+          # hashed chunks from the previous deploy stay reachable for browsers
+          # holding a cached index.html or remoteEntry.json (Pages caches 10 min).
+          if (target / 'index.html').is_file():
               shutil.copytree(target, assembled)
-          else:
+          elif not host.is_dir():
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+          if host.is_dir():
+              shutil.copytree(host, assembled, dirs_exist_ok=True)
           for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
-                  if destination.exists():
-                      shutil.rmtree(destination)
-                  shutil.copytree(source, destination)
+                  shutil.copytree(source, destination, dirs_exist_ok=True)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
           index = (assembled / 'index.html').read_text()
@@ -725,21 +722,20 @@ jobs:
           target = site / folder
           assembled = publish / folder
           host = artifact / 'host'
-          if host.is_dir():
-              shutil.copytree(host, assembled)
-              if (target / 'remotes').is_dir():
-                  shutil.copytree(target / 'remotes', assembled / 'remotes')
-          elif (target / 'index.html').is_file():
+          # Overlay new builds on the deployed folder instead of replacing it, so
+          # hashed chunks from the previous deploy stay reachable for browsers
+          # holding a cached index.html or remoteEntry.json (Pages caches 10 min).
+          if (target / 'index.html').is_file():
               shutil.copytree(target, assembled)
-          else:
+          elif not host.is_dir():
               raise RuntimeError('No deployed host for this environment. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
+          if host.is_dir():
+              shutil.copytree(host, assembled, dirs_exist_ok=True)
           for project, remote in (('mfe1', 'mfe1'), ('mfe2', 'mfe2'), ('lib-ui-remote', 'lib-ui')):
               source = artifact / project
               destination = assembled / 'remotes' / remote
               if source.is_dir():
-                  if destination.exists():
-                      shutil.rmtree(destination)
-                  shutil.copytree(source, destination)
+                  shutil.copytree(source, destination, dirs_exist_ok=True)
               if not (destination / 'remoteEntry.json').is_file():
                   raise RuntimeError(f'Missing {remote}. Deploy host, mfe1, mfe2 and lib-ui-remote together first.')
           index = (assembled / 'index.html').read_text()
