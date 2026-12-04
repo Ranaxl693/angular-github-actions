@@ -2,12 +2,15 @@
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "defaultBase": "develop",
   "parallel": 3,
+  "pluginsConfig": {
+    "@nx/js": {
+      "projectsAffectedByDependencyUpdates": "auto"
+    }
+  },
   "namedInputs": {
     "sharedGlobals": [
       "{workspaceRoot}/tsconfig.json",
       "{workspaceRoot}/angular.json",
-      "{workspaceRoot}/package.json",
-      "{workspaceRoot}/package-lock.json",
       "{workspaceRoot}/eslint.config.cjs",
       "{workspaceRoot}/tools/federation.config.mjs",
       "{workspaceRoot}/.nvmrc"
