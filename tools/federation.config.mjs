@@ -4,7 +4,7 @@ import {
   withNativeFederation,
 } from '@angular-architects/native-federation/config';
 
-export function federationConfig(name, exposes, { shareLibCore = true } = {}) {
+export function federationConfig(name, exposes, { shareLibCore = true, skipPackages = [] } = {}) {
   return withNativeFederation({
     name,
     exposes,
@@ -25,7 +25,7 @@ export function federationConfig(name, exposes, { shareLibCore = true } = {}) {
           requiredVersion: '1.0.0',
         }).filter(['@workspace/lib-core', '@workspace/lib-ui-runtime'])
       : [],
-    skip: ['rxjs/ajax', 'rxjs/fetch', 'rxjs/testing', 'rxjs/webSocket'],
+    skip: ['rxjs/ajax', 'rxjs/fetch', 'rxjs/testing', 'rxjs/webSocket', ...skipPackages],
     features: { denseChunking: true },
   });
 }
