@@ -18,7 +18,8 @@
     "lint:affected": "bash -c 'set -euo pipefail; set -x; npx nx affected -t lint --base=\"$NX_BASE\" --head=\"$NX_HEAD\" --outputStyle=static'",
     "test:affected": "bash -c 'set -euo pipefail; set -x; npx nx affected -t test --base=\"$NX_BASE\" --head=\"$NX_HEAD\" --outputStyle=static'",
     "build:affected": "bash -c 'set -euo pipefail; set -x; npx nx affected -t build --base=\"$NX_BASE\" --head=\"$NX_HEAD\" --configuration=pages --outputStyle=static'",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "check:runtime-graph": "node tools/check-runtime-graph.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.1",

@@ -36,6 +36,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Guard runtime-only dependency graph
+        run: npm run --silent check:runtime-graph
       - name: Type Check (Nx affected)
         shell: bash
         run: |
