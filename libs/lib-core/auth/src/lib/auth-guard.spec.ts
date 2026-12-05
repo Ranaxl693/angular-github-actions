@@ -10,7 +10,8 @@ class ProtectedPage {}
 describe('authGuard', () => {
   const signedIn = signal(false);
   const initialize = vi.fn<() => Promise<void>>();
-  const signIn = vi.fn<() => Promise<void>>();
+  const signIn = vi.fn<(returnUrl?: string) => Promise<void>>();
+  const consumeReturnUrl = vi.fn<() => string | null>();
   const loadComponent = vi.fn(async () => ProtectedPage);
 
   beforeEach(() => {
@@ -18,9 +19,10 @@ describe('authGuard', () => {
     signedIn.set(false);
     initialize.mockResolvedValue(undefined);
     signIn.mockResolvedValue(undefined);
+    consumeReturnUrl.mockReturnValue(null);
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthService, useValue: { initialize, signedIn, signIn } },
+        { provide: AuthService, useValue: { initialize, signedIn, signIn, consumeReturnUrl } },
         provideRouter([
           {
             path: '',
@@ -45,6 +47,7 @@ describe('authGuard', () => {
   it('does not load a remote component before authentication', async () => {
     expect(await TestBed.inject(Router).navigateByUrl('/remote')).toBe(false);
     expect(signIn).toHaveBeenCalledTimes(1);
+    expect(signIn).toHaveBeenCalledWith('/remote');
     expect(loadComponent).not.toHaveBeenCalled();
   });
 
@@ -63,5 +66,14 @@ describe('authGuard', () => {
     });
     expect(await TestBed.inject(Router).navigateByUrl('/')).toBe(true);
     expect(signIn).not.toHaveBeenCalled();
+  });
+
+  it('sends the user back to the page they asked for before login', async () => {
+    signedIn.set(true);
+    consumeReturnUrl.mockReturnValueOnce('/remote');
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    expect(router.url).toBe('/remote');
+    expect(loadComponent).toHaveBeenCalledTimes(1);
   });
 });

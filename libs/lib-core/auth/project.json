@@ -1,0 +1,37 @@
+{
+  "name": "lib-core-auth",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "root": "libs/lib-core/auth",
+  "sourceRoot": "libs/lib-core/auth/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:auth"],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p libs/lib-core/auth/tsconfig.lib.json"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/lib-core/auth/src/**/*.ts\" --max-warnings=0"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ng test lib-core-auth --watch=false"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ngc -p libs/lib-core/auth/tsconfig.lib.json"
+      },
+      "outputs": [
+        "{workspaceRoot}/dist/libs/lib-core/auth"
+      ]
+    }
+  }
+}

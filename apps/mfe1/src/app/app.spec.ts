@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { AUTH_SESSION, WorkspaceState } from '@workspace/lib-core';
+import { AUTH_SESSION } from '@workspace/lib-core/auth-contracts';
+import { WorkspaceState } from '@workspace/lib-core';
 import { App } from './app';
 
 describe('mfe1', () => {

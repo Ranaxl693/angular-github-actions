@@ -1,13 +1,24 @@
-import { AuthConfig } from './auth/auth-config';
+import type { AuthConfig } from '@workspace/lib-core/auth';
+import { appRootUrl } from '@workspace/lib-core/utils';
+import { environment } from '../environments/environment';
 
-/** Public SPA identifiers; never put a client secret in a browser application. */
+/**
+ * The shell's auth settings. Anything MSAL-specific that differs for this app belongs here
+ * (login prompt, cache location, logging via `configureMsal`), not in the libraries.
+ */
 export function authConfig(baseUri: string): AuthConfig {
-  const redirectUri = new URL('.', baseUri).href;
+  const redirectUri = appRootUrl(baseUri);
   return {
-    clientId: '71a701a8-73f5-41a0-a165-6a88619dcd7e',
-    tenantId: 'a5029e0a-de26-4653-bc21-97b7eccf2897',
+    clientId: environment.auth.clientId,
+    authority: `https://login.microsoftonline.com/${environment.auth.tenantId}`,
     redirectUri,
     postLogoutRedirectUri: redirectUri,
-    loginScopes: ['openid', 'profile'],
+    loginScopes: environment.auth.loginScopes,
+    loginRequest: { prompt: 'select_account' },
+    // Example: keep the session across tabs instead of the library's sessionStorage default.
+    // configureMsal: (defaults) => ({
+    //   ...defaults,
+    //   cache: { ...defaults.cache, cacheLocation: BrowserCacheLocation.LocalStorage },
+    // }),
   };
 }

@@ -5,6 +5,10 @@
   "compilerOptions": {
     "paths": {
       "@workspace/lib-core": ["./libs/lib-core/src/index.ts"],
+      "@workspace/lib-core/auth": ["./libs/lib-core/auth/src/index.ts"],
+      "@workspace/lib-core/auth-contracts": ["./libs/lib-core/auth-contracts/src/index.ts"],
+      "@workspace/lib-core/interceptors": ["./libs/lib-core/interceptors/src/index.ts"],
+      "@workspace/lib-core/utils": ["./libs/lib-core/utils/src/index.ts"],
       "@workspace/lib-ui": ["./libs/lib-ui/src/index.ts"]
     },
     "noImplicitOverride": true,
@@ -27,6 +31,13 @@
   "references": [
     { "path": "./libs/lib-core/tsconfig.lib.json" },
     { "path": "./libs/lib-core/tsconfig.spec.json" },
+    { "path": "./libs/lib-core/auth/tsconfig.lib.json" },
+    { "path": "./libs/lib-core/auth/tsconfig.spec.json" },
+    { "path": "./libs/lib-core/auth-contracts/tsconfig.lib.json" },
+    { "path": "./libs/lib-core/interceptors/tsconfig.lib.json" },
+    { "path": "./libs/lib-core/interceptors/tsconfig.spec.json" },
+    { "path": "./libs/lib-core/utils/tsconfig.lib.json" },
+    { "path": "./libs/lib-core/utils/tsconfig.spec.json" },
     { "path": "./libs/lib-ui/tsconfig.lib.json" },
     { "path": "./libs/lib-ui/tsconfig.spec.json" },
     {
