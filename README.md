@@ -213,3 +213,29 @@ All settings come from the shell, never from the libraries:
 
 After a login redirect the user returns to the page they first asked for; the return URL
 travels in the MSAL `state` and only in-app paths are accepted.
+
+### Custom headers
+
+Shell-wide headers go in `provideApiHttp({ customHeaders: [...] })`. A rule without `url`
+applies to every request; a value can be a function, evaluated per request:
+
+```ts
+customHeaders: [
+  { headers: { 'X-Correlation-Id': () => crypto.randomUUID() } },
+  { url: 'https://api.example.com/v1', headers: { 'Ocp-Apim-Subscription-Key': '...' } },
+],
+```
+
+An MFE adds its own headers without touching the shell. In its component constructor:
+
+```ts
+import { registerCustomHeaders } from '@workspace/lib-core/interceptors';
+
+constructor() {
+  registerCustomHeaders([{ url: 'https://api.example.com/products', headers: { 'X-Source': 'mfe1' } }]);
+}
+```
+
+They apply while that component is on screen and are removed when it is destroyed.
+For the same header name: set on the request > registered by an MFE > shell config.
+Prefer a `url` on every rule: a custom header on a cross-origin request triggers a CORS preflight.
