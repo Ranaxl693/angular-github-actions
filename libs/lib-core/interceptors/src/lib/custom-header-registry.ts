@@ -1,11 +1,11 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { DestroyRef, inject, Service, signal } from '@angular/core';
 import type { CustomHeaderRule } from './http-config';
 
 /**
  * Runtime header rules added by remotes (MFEs) without touching the shell's config.
  * A root singleton, shared through federation, so the shell's interceptor sees them.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CustomHeaderRegistry {
   private readonly entries = signal<readonly CustomHeaderRule[]>([]);
   readonly rules = this.entries.asReadonly();

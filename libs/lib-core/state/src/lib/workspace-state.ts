@@ -1,6 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Service, signal } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class WorkspaceState {
   private readonly count = signal(0);
   readonly selectedCount = this.count.asReadonly();
