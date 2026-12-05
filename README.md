@@ -11,7 +11,12 @@ apps/
   mfe1/       Products micro frontend (port 4201)
   mfe2/       Selection micro frontend (port 4202)
 libs/
-  lib-core/   Shared WorkspaceState service
+  lib-core/   Folder of granular libraries (no project of its own)
+    state/           Shared WorkspaceState service
+    auth-contracts/  AUTH_SESSION + TOKEN_PROVIDER contracts (tiny, rarely changes)
+    auth/            MSAL wrapper: provideAuth, AuthService, authGuard
+    interceptors/    Token and error-logger HTTP interceptors, provideApiHttp
+    utils/           Pure URL/return-URL helpers, no dependencies
   lib-ui/     Reusable standalone Card component
   .../project.json    Each library and app owns its Nx targets
 tools/
@@ -63,15 +68,15 @@ that runtime explicitly into its lazy route configuration.
 
 The host does not import the remotes' source code. At runtime it loads their
 `remoteEntry.json` manifests and exposed JavaScript modules. Angular, RxJS,
-`@workspace/lib-core`, and `@workspace/lib-ui` are shared. The workspace library
+`@workspace/lib-core/*`, and `@workspace/lib-ui` are shared. The workspace library
 aliases are defined in root `tsconfig.json`, and shared mappings are configured
 as singletons so the host and remote components use the same service identity.
 
-`lib-core` exports `WorkspaceState`; `lib-ui` exports `Card`.
+`lib-core/state` exports `WorkspaceState`; `lib-ui` exports `Card`.
 Import them through their public APIs:
 
 ```typescript
-import { WorkspaceState } from '@workspace/lib-core';
+import { WorkspaceState } from '@workspace/lib-core/state';
 import { Card } from '@workspace/lib-ui';
 ```
 
@@ -89,7 +94,7 @@ npm run test:ci         # All five Vitest suites, no watch mode
 npm run build           # Build libraries, then all three production apps
 npm run graph           # Interactive Nx project graph
 npx nx build mfe1        # Build one remote and its library dependencies
-npx nx test lib-core     # Test one library
+npx nx test lib-core-state  # Test one library
 npx nx affected -t lint,test,build --base=origin/develop
 ```
 
@@ -180,3 +185,31 @@ its other applications from the existing `gh-pages` site. Host updates recreate
 the clean-route entry pages and relative federation manifest. A new environment
 needs a complete host + mfe1 + mfe2 deployment first; an incomplete first deployment
 fails instead of publishing a broken site.
+
+## Authentication libraries
+
+Authentication is split into four Nx projects under `libs/lib-core/` so that a change
+rebuilds only the projects that really use it:
+
+```text
+utils, auth-contracts      depend on nothing in the workspace
+interceptors  ->  auth-contracts, utils     (never MSAL or the auth library)
+auth          ->  auth-contracts, utils
+host          ->  auth, interceptors        (the only place MSAL is configured)
+mfe1, mfe2    ->  auth-contracts            (read-only AUTH_SESSION)
+```
+
+ESLint `no-restricted-imports` rules in `eslint.config.cjs` enforce these directions.
+
+All settings come from the shell, never from the libraries:
+
+- `apps/host/src/environments/*.ts`: client ID, tenant, login scopes and the
+  `protectedResources` (API URL prefix + scopes) that get a bearer token.
+- `apps/host/src/app/auth.config.ts`: login prompt and anything MSAL-specific through
+  `configureMsal`, which receives the library default and returns the configuration to use.
+- `provideApiHttp({ protectedResources, errorLogger })`: plug in App Insights or another
+  logger. Logged errors carry method, URL without query string, status and duration only,
+  never headers or bodies.
+
+After a login redirect the user returns to the page they first asked for; the return URL
+travels in the MSAL `state` and only in-app paths are accepted.

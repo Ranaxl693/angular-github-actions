@@ -1,7 +1,7 @@
 import type { Type } from '@angular/core';
 import type { Routes } from '@angular/router';
 import type { NativeFederationResult } from '@angular-architects/native-federation';
-import { authGuard } from './auth/auth-guard';
+import { authGuard } from '@workspace/lib-core/auth';
 
 interface RemoteComponent {
   App: Type<unknown>;

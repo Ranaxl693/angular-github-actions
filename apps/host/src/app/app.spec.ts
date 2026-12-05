@@ -3,7 +3,7 @@ import { App } from './app';
 import { provideRouter } from '@angular/router';
 import { environment } from '../environments/environment';
 import { signal } from '@angular/core';
-import { AuthService } from './auth/auth-service';
+import { AuthService } from '@workspace/lib-core/auth';
 
 describe('App', () => {
   beforeEach(async () => {

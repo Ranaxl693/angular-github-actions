@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { WorkspaceState } from '@workspace/lib-core';
+import { WorkspaceState } from '@workspace/lib-core/state';
 import { Card } from '@workspace/lib-ui';
 
 @Component({

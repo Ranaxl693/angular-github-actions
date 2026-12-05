@@ -15,8 +15,8 @@ export function federationConfig(name, exposes) {
       build: 'package',
     })
       .patch(['@angular/core'], { includeSecondaries: { keepAll: true } })
-      // Auth imports live inside the shared core mapping. Keep MSAL shared even
-      // when an application's own source does not directly import the packages.
+      // Only @workspace/lib-core/auth imports MSAL. Keep it a singleton anyway so a
+      // second shell or a future remote can never load a second MSAL instance.
       .patch(['@azure/msal-angular', '@azure/msal-browser'], {
         includeSecondaries: { keepAll: true },
       }),
@@ -25,7 +25,16 @@ export function federationConfig(name, exposes) {
       strictVersion: true,
       version: '1.0.0',
       requiredVersion: '1.0.0',
-    }).filter(['@workspace/lib-core', '@workspace/lib-ui']),
+    }).filter([
+      // Shared singletons: AUTH_SESSION and TOKEN_PROVIDER must be the same token objects
+      // in the shell and every remote, or inject() in a remote finds nothing.
+      '@workspace/lib-core/auth-contracts',
+      '@workspace/lib-core/auth',
+      '@workspace/lib-core/interceptors',
+      '@workspace/lib-core/state',
+      '@workspace/lib-core/utils',
+      '@workspace/lib-ui',
+    ]),
     skip: ['rxjs/ajax', 'rxjs/fetch', 'rxjs/testing', 'rxjs/webSocket'],
     features: { denseChunking: true },
   });

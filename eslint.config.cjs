@@ -33,9 +33,62 @@ module.exports = tseslint.config(
         {
           patterns: [
             {
-              group: ['@azure/msal-*', '**/host/**'],
+              group: ['@azure/msal-*', '**/host/**', '@workspace/lib-core/auth'],
               message:
-                'Only the host owns authentication. Read user information through AUTH_SESSION from @workspace/lib-core.',
+                'Only the shell owns authentication. Read user information through AUTH_SESSION from @workspace/lib-core/auth-contracts.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // Library boundaries: each granular library may only depend on the ones below it,
+  // so a change rebuilds only what really uses it.
+  //   utils, auth-contracts  ->  depend on nothing in the workspace
+  //   interceptors           ->  auth-contracts, utils (never auth or MSAL)
+  //   auth                   ->  auth-contracts, utils
+  {
+    files: ['libs/lib-core/utils/src/**/*.ts', 'libs/lib-core/auth-contracts/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@workspace/*', '@azure/*'],
+              message: 'utils and auth-contracts must stay dependency-free.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['libs/lib-core/interceptors/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@azure/*', '@workspace/lib-core/auth', '@workspace/lib-core/state', '@workspace/lib-ui'],
+              message: 'Interceptors use TOKEN_PROVIDER from auth-contracts, not the auth library.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['libs/lib-core/auth/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@workspace/lib-core/interceptors', '@workspace/lib-core/state', '@workspace/lib-ui'],
+              message: 'auth may depend only on auth-contracts and utils.',
             },
           ],
         },

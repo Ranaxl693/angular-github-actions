@@ -1,0 +1,37 @@
+{
+  "name": "lib-core-utils",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "root": "libs/lib-core/utils",
+  "sourceRoot": "libs/lib-core/utils/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:utils"],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p libs/lib-core/utils/tsconfig.lib.json"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/lib-core/utils/src/**/*.ts\" --max-warnings=0"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ng test lib-core-utils --watch=false"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ngc -p libs/lib-core/utils/tsconfig.lib.json"
+      },
+      "outputs": [
+        "{workspaceRoot}/dist/libs/lib-core/utils"
+      ]
+    }
+  }
+}

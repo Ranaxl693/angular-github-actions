@@ -406,16 +406,58 @@
         }
       }
     },
-    "lib-core": {
+    "lib-core-state": {
       "projectType": "library",
-      "root": "libs/lib-core",
-      "sourceRoot": "libs/lib-core/src",
+      "root": "libs/lib-core/state",
+      "sourceRoot": "libs/lib-core/state/src",
       "architect": {
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
             "buildTarget": "host:esbuild:development",
-            "tsConfig": "libs/lib-core/tsconfig.spec.json"
+            "tsConfig": "libs/lib-core/state/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "lib-core-auth": {
+      "projectType": "library",
+      "root": "libs/lib-core/auth",
+      "sourceRoot": "libs/lib-core/auth/src",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "host:esbuild:development",
+            "tsConfig": "libs/lib-core/auth/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "lib-core-interceptors": {
+      "projectType": "library",
+      "root": "libs/lib-core/interceptors",
+      "sourceRoot": "libs/lib-core/interceptors/src",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "host:esbuild:development",
+            "tsConfig": "libs/lib-core/interceptors/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "lib-core-utils": {
+      "projectType": "library",
+      "root": "libs/lib-core/utils",
+      "sourceRoot": "libs/lib-core/utils/src",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "host:esbuild:development",
+            "tsConfig": "libs/lib-core/utils/tsconfig.spec.json"
           }
         }
       }
