@@ -406,16 +406,16 @@
         }
       }
     },
-    "lib-core": {
+    "lib-core-state": {
       "projectType": "library",
-      "root": "libs/lib-core",
-      "sourceRoot": "libs/lib-core/src",
+      "root": "libs/lib-core/state",
+      "sourceRoot": "libs/lib-core/state/src",
       "architect": {
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
             "buildTarget": "host:esbuild:development",
-            "tsConfig": "libs/lib-core/tsconfig.spec.json"
+            "tsConfig": "libs/lib-core/state/tsconfig.spec.json"
           }
         }
       }

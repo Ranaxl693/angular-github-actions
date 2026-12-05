@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { AUTH_SESSION } from '@workspace/lib-core/auth-contracts';
-import { WorkspaceState } from '@workspace/lib-core';
+import { WorkspaceState } from '@workspace/lib-core/state';
 import { Card } from '@workspace/lib-ui';
 
 @Component({

@@ -69,12 +69,9 @@ module.exports = tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          // `paths` are exact names; a pattern such as '@workspace/lib-core' would also
-          // block every '@workspace/lib-core/*' library below it.
-          paths: ['@workspace/lib-core', '@workspace/lib-ui'],
           patterns: [
             {
-              group: ['@azure/*', '@workspace/lib-core/auth'],
+              group: ['@azure/*', '@workspace/lib-core/auth', '@workspace/lib-core/state', '@workspace/lib-ui'],
               message: 'Interceptors use TOKEN_PROVIDER from auth-contracts, not the auth library.',
             },
           ],
@@ -88,10 +85,9 @@ module.exports = tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          paths: ['@workspace/lib-core', '@workspace/lib-ui'],
           patterns: [
             {
-              group: ['@workspace/lib-core/interceptors'],
+              group: ['@workspace/lib-core/interceptors', '@workspace/lib-core/state', '@workspace/lib-ui'],
               message: 'auth may depend only on auth-contracts and utils.',
             },
           ],

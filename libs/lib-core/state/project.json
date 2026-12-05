@@ -1,0 +1,37 @@
+{
+  "name": "lib-core-state",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "root": "libs/lib-core/state",
+  "sourceRoot": "libs/lib-core/state/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:state"],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p libs/lib-core/state/tsconfig.lib.json"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"libs/lib-core/state/src/**/*.ts\" --max-warnings=0"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ng test lib-core-state --watch=false"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "ngc -p libs/lib-core/state/tsconfig.lib.json"
+      },
+      "outputs": [
+        "{workspaceRoot}/dist/libs/lib-core/state"
+      ]
+    }
+  }
+}

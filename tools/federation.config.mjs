@@ -26,12 +26,12 @@ export function federationConfig(name, exposes) {
       version: '1.0.0',
       requiredVersion: '1.0.0',
     }).filter([
-      '@workspace/lib-core',
       // Shared singletons: AUTH_SESSION and TOKEN_PROVIDER must be the same token objects
       // in the shell and every remote, or inject() in a remote finds nothing.
       '@workspace/lib-core/auth-contracts',
       '@workspace/lib-core/auth',
       '@workspace/lib-core/interceptors',
+      '@workspace/lib-core/state',
       '@workspace/lib-core/utils',
       '@workspace/lib-ui',
     ]),
