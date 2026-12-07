@@ -25,3 +25,13 @@ describe('mfe1', () => {
     expect(state.selectedCount()).toBe(1);
   });
 });
+
+describe('mfe1 standalone (no shell auth)', () => {
+  it('boots with a signed-out session instead of a NullInjectorError', async () => {
+    TestBed.configureTestingModule({});
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    expect(TestBed.inject(AUTH_SESSION).signedIn()).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Welcome');
+  });
+});
