@@ -1,6 +1,6 @@
 export { RuntimeUi } from './lib/runtime-ui';
 export {
-  provideUiPreload,
+  provideUiFirstPaint,
   provideUiRemote,
   loadUiRemoteComponent,
   UI_REMOTE_LOADER,

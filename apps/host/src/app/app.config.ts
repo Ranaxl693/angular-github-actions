@@ -2,7 +2,7 @@ import { APP_BASE_HREF } from '@angular/common';
 import { ApplicationConfig, DOCUMENT, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import type { NativeFederationResult } from '@angular-architects/native-federation';
-import { provideUiPreload, provideUiRemote } from '@workspace/lib-ui-runtime';
+import { provideUiFirstPaint, provideUiRemote } from '@workspace/lib-ui-runtime';
 import { routes } from './app.routes';
 
 export const appConfig = (federation: NativeFederationResult): ApplicationConfig => ({
@@ -17,7 +17,7 @@ export const appConfig = (federation: NativeFederationResult): ApplicationConfig
     provideRouter(routes(federation), withComponentInputBinding()),
     // main.ts already passed lib-ui to initFederation with the other remotes.
     provideUiRemote(federation, { registered: true }),
-    // The shell's Card is on screen from the first paint.
-    provideUiPreload('Card'),
+    // Show the page once the lib-ui components on the first screen are ready.
+    provideUiFirstPaint(),
   ],
 });

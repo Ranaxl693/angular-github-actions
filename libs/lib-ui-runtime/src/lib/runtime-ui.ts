@@ -1,8 +1,9 @@
 import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import {
-  Component, DestroyRef, effect, inject, input, signal, TemplateRef, Type, ViewContainerRef,
+  Component, DestroyRef, effect, inject, input, PendingTasks, signal, TemplateRef, Type,
+  ViewContainerRef,
 } from '@angular/core';
-import { UI_REMOTE_LOADER, type UiRemoteLoader } from './ui-remote.provider';
+import { UI_REMOTE_LOADER, withTimeout, type UiRemoteLoader } from './ui-remote.provider';
 
 @Component({
   selector: 'app-runtime-ui',
@@ -25,6 +26,7 @@ export class RuntimeUi {
   private readonly defaultLoader = inject(UI_REMOTE_LOADER, { optional: true });
   private readonly views = inject(ViewContainerRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly pendingTasks = inject(PendingTasks);
   protected readonly component = signal<Type<unknown> | null>(null);
   protected readonly projected = signal<Node[][]>([]);
 
@@ -38,7 +40,12 @@ export class RuntimeUi {
       const ready = load?.peek(name);
       this.component.set(ready ?? null);
       if (ready || !load) return;
-      void Promise.resolve().then(() => load(name)).then(
+      const loading = Promise.resolve().then(() => load(name));
+      // Keeps the app "unstable" while loading, so provideUiFirstPaint waits for this component.
+      const done = this.pendingTasks.add();
+      onCleanup(done);
+      void withTimeout(loading).then(done);
+      void loading.then(
         (component) => {
           if (active && !this.destroyRef.destroyed) this.component.set(component);
         },

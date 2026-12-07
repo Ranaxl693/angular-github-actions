@@ -3,11 +3,9 @@ import type { NativeFederationResult } from '@angular-architects/native-federati
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   loadUiRemoteComponent,
-  provideUiPreload,
   provideUiRemote,
   UI_REMOTE_LOADER,
 } from './ui-remote.provider';
-import { ApplicationInitStatus } from '@angular/core';
 
 class Card {}
 
@@ -18,7 +16,7 @@ describe('UI remote loader', () => {
     vi.useRealTimers();
   });
 
-  function setup({ registered = false, preload = [] as string[] } = {}) {
+  function setup({ registered = false } = {}) {
     const loadRemoteModule = vi.fn().mockResolvedValue({ Card });
     const runtime = { loadRemoteModule };
     const initRemoteEntry = vi.fn().mockResolvedValue(runtime);
@@ -29,10 +27,7 @@ describe('UI remote loader', () => {
     });
     vi.stubGlobal('fetch', fetchManifest);
     TestBed.configureTestingModule({
-      providers: [
-        provideUiRemote(federation, { registered }),
-        ...(preload.length ? [provideUiPreload(...preload)] : []),
-      ],
+      providers: [provideUiRemote(federation, { registered })],
     });
     return { load: TestBed.inject(UI_REMOTE_LOADER), fetchManifest, initRemoteEntry, loadRemoteModule };
   }
@@ -84,12 +79,6 @@ describe('UI remote loader', () => {
     expect(await load('Card')).toBe(Card);
     expect(fetchManifest).toHaveBeenCalledTimes(1);
     expect(initRemoteEntry).toHaveBeenCalledTimes(1);
-  });
-
-  it('preloads components before the app initializes', async () => {
-    const { load } = setup({ registered: true, preload: ['Card'] });
-    await TestBed.inject(ApplicationInitStatus).donePromise;
-    expect(load.peek('Card')).toBe(Card);
   });
 
   class RemoteApp {}

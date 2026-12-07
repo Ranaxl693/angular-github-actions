@@ -1,4 +1,6 @@
-import { DOCUMENT, inject, InjectionToken, provideAppInitializer } from '@angular/core';
+import {
+  afterNextRender, ApplicationRef, DOCUMENT, inject, InjectionToken, provideAppInitializer,
+} from '@angular/core';
 import type { EnvironmentProviders, Provider, Type } from '@angular/core';
 import type { NativeFederationResult } from '@angular-architects/native-federation';
 
@@ -20,7 +22,7 @@ export interface UiRemoteOptions {
 }
 
 /** How long a preload may hold up bootstrap or navigation before the fallback is shown instead. */
-const PRELOAD_TIMEOUT_MS = 1500;
+export const PRELOAD_TIMEOUT_MS = 1500;
 
 export const UI_REMOTE_LOADER = new InjectionToken<UiRemoteLoader>('UI remote loader');
 
@@ -75,11 +77,21 @@ export function provideUiRemote(
 }
 
 /**
- * Loads above-the-fold lib-ui components before the app first renders, so they never flash
- * their fallback. Bounded by a timeout: a slow or missing lib-ui only falls back, never blocks.
+ * Keeps the page hidden until the first screen is stable: every <app-runtime-ui> on it has
+ * loaded its lib-ui component (each one holds a PendingTasks task while loading). No list of
+ * components to maintain; a slow or missing lib-ui only delays the first paint by the timeout.
  */
-export function provideUiPreload(...names: UiComponent[]): EnvironmentProviders {
-  return provideAppInitializer(() => preload(inject(UI_REMOTE_LOADER), names));
+export function provideUiFirstPaint(): EnvironmentProviders {
+  return provideAppInitializer(() => {
+    const root = inject(DOCUMENT).documentElement;
+    const appRef = inject(ApplicationRef);
+    root.style.visibility = 'hidden';
+    // Wait from the first render on: before it no <app-runtime-ui> exists to hold the app open.
+    const firstScreenReady = new Promise<void>((resolve) =>
+      afterNextRender(() => void appRef.whenStable().then(resolve)),
+    );
+    void withTimeout(firstScreenReady).then(() => root.style.removeProperty('visibility'));
+  });
 }
 
 /**
@@ -108,10 +120,15 @@ export function loadUiRemoteComponent(
 }
 
 function preload(loader: UiRemoteLoader, names: readonly UiComponent[]): Promise<void> {
-  const loads = Promise.allSettled(names.map((name) => loader(name)));
+  return withTimeout(Promise.allSettled(names.map((name) => loader(name))));
+}
+
+/** Resolves when `work` settles or after PRELOAD_TIMEOUT_MS, whichever comes first. */
+export function withTimeout(work: Promise<unknown>): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<void>((resolve) => (timer = setTimeout(resolve, PRELOAD_TIMEOUT_MS)));
-  return Promise.race([loads.then(() => undefined), timeout]).finally(() => clearTimeout(timer));
+  const settled = work.then(() => undefined, () => undefined);
+  return Promise.race([settled, timeout]).finally(() => clearTimeout(timer));
 }
 
 async function registerUiRemote(federation: NativeFederationResult, baseUrl: string) {
