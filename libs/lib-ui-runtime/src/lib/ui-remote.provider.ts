@@ -1,39 +1,117 @@
-import { DOCUMENT, inject, InjectionToken } from '@angular/core';
-import type { Provider, Type } from '@angular/core';
+import { DOCUMENT, inject, InjectionToken, provideAppInitializer } from '@angular/core';
+import type { EnvironmentProviders, Provider, Type } from '@angular/core';
 import type { NativeFederationResult } from '@angular-architects/native-federation';
 
 type UiComponent = string;
-export type UiRemoteLoader = (name: UiComponent) => Promise<Type<unknown>>;
+
+export interface UiRemoteLoader {
+  (name: UiComponent): Promise<Type<unknown>>;
+  /** Returns an already-loaded component synchronously, so callers can render it without a fallback frame. */
+  peek(name: UiComponent): Type<unknown> | undefined;
+}
+
+export interface UiRemoteOptions {
+  /**
+   * Set when lib-ui was already passed to initFederation (see the host's main.ts), so the
+   * remote entry is fetched in parallel with the other remotes instead of on first use.
+   * If that early registration failed, the loader still falls back to registering on demand.
+   */
+  registered?: boolean;
+}
+
+/** How long a preload may hold up bootstrap or navigation before the fallback is shown instead. */
+const PRELOAD_TIMEOUT_MS = 1500;
 
 export const UI_REMOTE_LOADER = new InjectionToken<UiRemoteLoader>('UI remote loader');
 
-export function provideUiRemote(federation: NativeFederationResult): Provider {
+export function provideUiRemote(
+  federation: NativeFederationResult,
+  { registered = false }: UiRemoteOptions = {},
+): Provider {
   return {
     provide: UI_REMOTE_LOADER,
     useFactory: (): UiRemoteLoader => {
       const document = inject(DOCUMENT);
       let remote: Promise<NativeFederationResult> | undefined;
       const components = new Map<UiComponent, Promise<Type<unknown>>>();
-      return (name) => {
+      const resolved = new Map<UiComponent, Type<unknown>>();
+
+      const register = () =>
+        (remote ??= registerUiRemote(federation, document.baseURI).catch((error: unknown) => {
+          remote = undefined;
+          throw error;
+        }));
+
+      const fetchComponent = async (name: UiComponent) => {
+        if (registered && !remote) {
+          try {
+            return await loadComponent(federation, name);
+          } catch {
+            // Early registration was skipped or is stale: register on demand below.
+          }
+        }
+        return loadComponent(await register(), name);
+      };
+
+      const load = (name: UiComponent) => {
         const cached = components.get(name);
         if (cached) return cached;
-        const initialized = (remote ??= registerUiRemote(federation, document.baseURI).catch(
-          (error: unknown) => {
-            remote = undefined;
-            throw error;
+        const pending = fetchComponent(name).then(
+          (component) => {
+            resolved.set(name, component);
+            return component;
           },
-        ));
-        const pending = initialized
-          .then((runtime) => loadComponent(runtime, name))
-          .catch((error: unknown) => {
+          (error: unknown) => {
             components.delete(name);
             throw error;
-          });
+          },
+        );
         components.set(name, pending);
         return pending;
       };
+      return Object.assign(load, { peek: (name: UiComponent) => resolved.get(name) });
     },
   };
+}
+
+/**
+ * Loads above-the-fold lib-ui components before the app first renders, so they never flash
+ * their fallback. Bounded by a timeout: a slow or missing lib-ui only falls back, never blocks.
+ */
+export function provideUiPreload(...names: UiComponent[]): EnvironmentProviders {
+  return provideAppInitializer(() => preload(inject(UI_REMOTE_LOADER), names));
+}
+
+/**
+ * What a routed remote exposes: its root component, plus the lib-ui components it renders.
+ * The remote owns that list, so the host needs no change when a remote starts using a new one.
+ */
+export interface UiRemoteModule {
+  App: Type<unknown>;
+  uiComponents?: readonly UiComponent[];
+}
+
+/**
+ * Route `loadComponent` for a remote: loads its module, then the lib-ui components it declares,
+ * so the route activates with them ready and never paints their fallbacks.
+ */
+export function loadUiRemoteComponent(
+  loadModule: () => Promise<UiRemoteModule>,
+): () => Promise<Type<unknown>> {
+  return async () => {
+    // The router runs loadComponent in the route's injection context; inject before any await.
+    const loader = inject(UI_REMOTE_LOADER);
+    const { App, uiComponents = [] } = await loadModule();
+    await preload(loader, uiComponents);
+    return App;
+  };
+}
+
+function preload(loader: UiRemoteLoader, names: readonly UiComponent[]): Promise<void> {
+  const loads = Promise.allSettled(names.map((name) => loader(name)));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<void>((resolve) => (timer = setTimeout(resolve, PRELOAD_TIMEOUT_MS)));
+  return Promise.race([loads.then(() => undefined), timeout]).finally(() => clearTimeout(timer));
 }
 
 async function registerUiRemote(federation: NativeFederationResult, baseUrl: string) {
@@ -48,10 +126,8 @@ async function registerUiRemote(federation: NativeFederationResult, baseUrl: str
     throw new Error('UI federation manifest is missing lib-ui');
   }
 
-  const remoteEntry = new URL(entry, manifest);
-  // Discover the current deployment once per page even when Pages caches remoteEntry.json.
-  remoteEntry.searchParams.set('v', String(Date.now()));
-  return federation.initRemoteEntry(remoteEntry.href, 'lib-ui');
+  // Used as given: freshness comes from the server's Cache-Control or a version in the URL.
+  return federation.initRemoteEntry(new URL(entry, manifest).href, 'lib-ui');
 }
 
 async function loadComponent(federation: NativeFederationResult, name: UiComponent) {

@@ -2,6 +2,7 @@
   "name": "angular-github-actions",
   "version": "0.0.0",
   "scripts": {
+    "prepare": "node tools/setup-git-hooks.mjs",
     "ng": "ng",
     "start": "nx run-many -t serve --projects=host,mfe1,mfe2,lib-ui-remote --parallel=4 --outputStyle=static",
     "build": "nx run-many -t build --projects=host,mfe1,mfe2,lib-ui-remote --outputStyle=static",

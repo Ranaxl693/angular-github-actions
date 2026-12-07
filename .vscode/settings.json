@@ -1,0 +1,8 @@
+{
+  "github.copilot.chat.commitMessageGeneration.instructions": [
+    { "file": "COMMIT_CONVENTION.md" },
+    {
+      "text": "Always start the commit subject with the emoji icon from the Icons table in COMMIT_CONVENTION.md that matches the commit type, written as the emoji character (not a :shortcode:), then a space, then <type>(<scope>): <subject>. Example: ⚡️ perf(lib-ui-runtime): preload lib-ui components before first paint"
+    }
+  ]
+}

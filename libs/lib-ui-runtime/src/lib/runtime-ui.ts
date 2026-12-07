@@ -33,9 +33,11 @@ export class RuntimeUi {
       const name = this.name();
       const load = this.loader() ?? this.defaultLoader;
       let active = true;
-      this.component.set(null);
       onCleanup(() => { active = false; });
-      if (!load) return;
+      // An already-loaded component renders in this same change detection: no fallback frame.
+      const ready = load?.peek(name);
+      this.component.set(ready ?? null);
+      if (ready || !load) return;
       void Promise.resolve().then(() => load(name)).then(
         (component) => {
           if (active && !this.destroyRef.destroyed) this.component.set(component);

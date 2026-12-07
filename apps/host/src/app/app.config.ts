@@ -2,19 +2,22 @@ import { APP_BASE_HREF } from '@angular/common';
 import { ApplicationConfig, DOCUMENT, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import type { NativeFederationResult } from '@angular-architects/native-federation';
-import { provideUiRemote } from '@workspace/lib-ui-runtime';
+import { provideUiPreload, provideUiRemote } from '@workspace/lib-ui-runtime';
 import { routes } from './app.routes';
 
 export const appConfig = (federation: NativeFederationResult): ApplicationConfig => ({
   providers: [
     provideBrowserGlobalErrorListeners(),
-    // Resolve a relative <base> once, including the parent base used by Pages route entries.
+    // Resolve a relative <base> once, so the app works under any path prefix (e.g. an ingress path).
     {
       provide: APP_BASE_HREF,
       useFactory: (document: Document) => new URL(document.baseURI).pathname,
       deps: [DOCUMENT],
     },
     provideRouter(routes(federation), withComponentInputBinding()),
-    provideUiRemote(federation),
+    // main.ts already passed lib-ui to initFederation with the other remotes.
+    provideUiRemote(federation, { registered: true }),
+    // The shell's Card is on screen from the first paint.
+    provideUiPreload('Card'),
   ],
 });

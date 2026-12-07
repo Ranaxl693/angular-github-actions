@@ -1,0 +1,3 @@
+#!/bin/sh
+# Prefixes the commit subject with its icon from COMMIT_CONVENTION.md.
+exec node tools/commit-msg-icon.mjs "$1"
