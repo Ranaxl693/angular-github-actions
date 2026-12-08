@@ -22,6 +22,12 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "ng test lib-ui-remote --watch=false"
+      },
+      "outputs": ["{workspaceRoot}/coverage/lib-ui-remote"],
+      "configurations": {
+        "coverage": {
+          "command": "ng test lib-ui-remote --watch=false --coverage --coverage-reporters=text-summary --coverage-reporters=lcov"
+        }
       }
     },
     "build": {
