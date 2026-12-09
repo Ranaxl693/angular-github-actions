@@ -1,6 +1,9 @@
 <app-runtime-ui name="Card" [inputs]="{ title: 'MFE 1 · Products' }" [body]="productsBody" [loader]="uiRemoteLoader()" />
 
 <ng-template #productsBody>
+  @if (session.user(); as user) {
+    <p>Welcome, {{ user.name }}!</p>
+  }
   <p>This product list is loaded from the mfe1 remote. Yo</p>
   <ul>
     @for (product of products; track product) {

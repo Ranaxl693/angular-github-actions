@@ -1,10 +1,11 @@
 import { inject } from '@angular/core';
 import type { Routes } from '@angular/router';
 import type { NativeFederationResult } from '@angular-architects/native-federation';
+import { authGuard } from '@workspace/lib-core/auth';
 import { loadUiRemoteComponent, UI_REMOTE_LOADER, type UiRemoteModule } from '@workspace/lib-ui-runtime';
 
 export function routes(federation: NativeFederationResult): Routes {
-  return ['mfe1', 'mfe2'].map((remote) => ({
+  const remotes: Routes = ['mfe1', 'mfe2'].map((remote) => ({
     path: remote,
     // The routed app uses the shared adapter and receives the host's page-wide loader.
     resolve: { uiRemoteLoader: () => inject(UI_REMOTE_LOADER) },
@@ -13,4 +14,16 @@ export function routes(federation: NativeFederationResult): Routes {
       federation.loadRemoteModule<UiRemoteModule>(remote, './Component'),
     ),
   }));
+  return [
+    {
+      path: '',
+      canActivate: [authGuard],
+      canActivateChild: [authGuard],
+      children: [
+        { path: '', pathMatch: 'full', children: [] },
+        ...remotes,
+        { path: '**', redirectTo: '' },
+      ],
+    },
+  ];
 }

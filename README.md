@@ -12,7 +12,12 @@ apps/
   mfe2/       Selection micro frontend (port 4202)
   lib-ui-remote/  Card and Button source, tests and Native Federation build (port 4203)
 libs/
-  lib-core/   Shared WorkspaceState service
+  lib-core/   Folder of granular libraries (no project of its own)
+    state/           Shared WorkspaceState service
+    auth-contracts/  AUTH_SESSION + TOKEN_PROVIDER contracts (tiny, rarely changes)
+    auth/            MSAL wrapper: provideAuth, AuthService, authGuard
+    interceptors/    Token and error-logger HTTP interceptors, provideApiHttp
+    utils/           Pure URL/return-URL helpers, no dependencies
   lib-ui-runtime/ Shared generic UI loader (no per-component wrappers)
   .../project.json    Each library and app owns its Nx targets
 tools/
@@ -64,15 +69,16 @@ The host reads `apps/host/public/federation.manifest.json`, initializes the
 federation runtime **before** importing Angular's `bootstrap.ts`, and passes
 that runtime explicitly into its lazy route configuration.
 
-The host and MFEs share Angular, RxJS, and a singleton `@workspace/lib-core`
-mapping for `WorkspaceState`. The `lib-ui-remote` project owns `Card` and `Button`
+The host and MFEs share Angular, RxJS, and singleton `@workspace/lib-core/*`
+mappings (`WorkspaceState`, `AUTH_SESSION` and the other auth contracts). The `lib-ui-remote` project owns `Card` and `Button`
 in `apps/lib-ui-remote/src/lib/` and exposes them as `./Card` and `./Button` under
 the federation name `lib-ui`. MFE1 uses `Button` for **Add item** and MFE2 uses
 it for **Clear selection**.
 The consumer apps share a singleton `lib-ui-runtime` adapter, which reads
 `ui-federation.manifest.json` and keeps card content and button actions available
 while the remote loads or is unavailable. The host passes its loader to the routed
-MFEs. Standalone MFEs use their own copy of the UI manifest.
+MFEs. Authentication lives only in the shell, so a direct visit to an MFE URL
+redirects to the host.
 
 After the initial rollout, component edits under `apps/lib-ui-remote/src/lib/`
 trigger only the `lib-ui-remote` build in affected CI. Refresh the page to load the
@@ -88,7 +94,7 @@ npm run test:ci         # All five Vitest suites, no watch mode
 npm run build           # Build libraries and the four production applications
 npm run graph           # Interactive Nx project graph
 npx nx build mfe1        # Build one remote and its library dependencies
-npx nx test lib-core     # Test one library
+npx nx test lib-core-state  # Test one library
 npx nx affected -t lint,test,build --base=origin/develop
 ```
 
@@ -172,3 +178,57 @@ the clean-route entry pages and relative federation manifests. The first
 runtime UI rollout in each environment deploys the host, both MFEs, and
 `lib-ui-remote` together. A subsequent UI-only artifact updates `remotes/lib-ui/`
 in that environment.
+
+## Authentication libraries
+
+Authentication is split into four Nx projects under `libs/lib-core/` so that a change
+rebuilds only the projects that really use it:
+
+```text
+utils, auth-contracts      depend on nothing in the workspace
+interceptors  ->  auth-contracts, utils     (never MSAL or the auth library)
+auth          ->  auth-contracts, utils
+host          ->  auth, interceptors        (the only place MSAL is configured)
+mfe1, mfe2    ->  auth-contracts            (read-only AUTH_SESSION)
+```
+
+ESLint `no-restricted-imports` rules in `eslint.config.cjs` enforce these directions.
+
+All settings come from the shell, never from the libraries:
+
+- `apps/host/src/environments/*.ts`: client ID, tenant, login scopes and the
+  `protectedResources` (API URL prefix + scopes) that get a bearer token.
+- `apps/host/src/app/auth.config.ts`: login prompt and anything MSAL-specific through
+  `configureMsal`, which receives the library default and returns the configuration to use.
+- `provideApiHttp({ protectedResources, errorLogger })`: plug in App Insights or another
+  logger. Logged errors carry method, URL without query string, status and duration only,
+  never headers or bodies.
+
+After a login redirect the user returns to the page they first asked for; the return URL
+travels in the MSAL `state` and only in-app paths are accepted.
+
+### Custom headers
+
+Shell-wide headers go in `provideApiHttp({ customHeaders: [...] })`. A rule without `url`
+applies to every request; a value can be a function, evaluated per request:
+
+```ts
+customHeaders: [
+  { headers: { 'X-Correlation-Id': () => crypto.randomUUID() } },
+  { url: 'https://api.example.com/v1', headers: { 'Ocp-Apim-Subscription-Key': '...' } },
+],
+```
+
+An MFE adds its own headers without touching the shell. In its component constructor:
+
+```ts
+import { registerCustomHeaders } from '@workspace/lib-core/interceptors';
+
+constructor() {
+  registerCustomHeaders([{ url: 'https://api.example.com/products', headers: { 'X-Source': 'mfe1' } }]);
+}
+```
+
+They apply while that component is on screen and are removed when it is destroyed.
+For the same header name: set on the request > registered by an MFE > shell config.
+Prefer a `url` on every rule: a custom header on a cross-origin request triggers a CORS preflight.

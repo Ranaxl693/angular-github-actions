@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { WorkspaceState } from '@workspace/lib-core';
+import { WorkspaceState } from '@workspace/lib-core/state';
 import { App } from './app';
 
 describe('mfe2', () => {
