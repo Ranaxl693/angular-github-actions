@@ -10,4 +10,13 @@
     [loader]="uiRemoteLoader()" [fallback]="clearFallback" (click)="workspace.clear()" />
   <ng-template #clearFallback><button type="button">Clear selection</button></ng-template>
   <p>Add items in MFE 1, then return here. The count is shared through lib-core.</p>
+  <app-runtime-ui name="Input"
+    [inputs]="{ label: 'Selection note', value: note(), placeholder: 'Add a note for this selection' }"
+    [loader]="uiRemoteLoader()" [fallback]="noteFallback" (input)="updateNote($event)" />
+  <ng-template #noteFallback>
+    <label>Selection note <input type="text" [value]="note()" placeholder="Add a note for this selection" /></label>
+  </ng-template>
+  @if (note()) {
+    <p>Note: <strong data-testid="selection-note">{{ note() }}</strong></p>
+  }
 </ng-template>

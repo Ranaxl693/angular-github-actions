@@ -1,4 +1,4 @@
-import { makeEnvironmentProviders, type Provider } from '@angular/core';
+import { type EnvironmentProviders, makeEnvironmentProviders, type Provider } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { customHeaderInterceptor } from './custom-header-interceptor';
 import { errorLoggerInterceptor } from './error-logger-interceptor';
@@ -24,7 +24,7 @@ export interface ApiHttpOptions {
  * Order: error logger (outermost, sees every failure), custom headers, then the token.
  */
 export function provideApiHttp(options: ApiHttpOptions) {
-  const providers: Provider[] = [
+  const providers: (Provider | EnvironmentProviders)[] = [
     provideHttpClient(
       withInterceptors([errorLoggerInterceptor, customHeaderInterceptor, tokenInterceptor]),
     ),

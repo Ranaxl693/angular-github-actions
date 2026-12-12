@@ -22,6 +22,8 @@ test('loads both remotes and shares the lib-core singleton under a Pages subfold
   await expect(page).toHaveURL(/\/mfe2$/);
   await expect(cards.getByRole('heading', { name: 'MFE 2 · Selection' })).toBeVisible();
   await expect(page.getByTestId('selection-count')).toHaveText('1');
+  await page.locator('app-ui-input').getByRole('textbox', { name: 'Selection note' }).fill('Ship it');
+  await expect(page.getByTestId('selection-note')).toHaveText('Ship it');
   await page
     .locator('app-ui-button')
     .getByRole('button', { name: 'Clear selection' })

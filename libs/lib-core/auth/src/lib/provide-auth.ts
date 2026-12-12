@@ -43,7 +43,7 @@ export function provideAuth(config: AuthConfig) {
       provide: TOKEN_PROVIDER,
       useFactory: (): TokenProvider => {
         const auth = inject(AuthService);
-        return Object.freeze({ getAccessToken: (scopes) => auth.getAccessToken(scopes) });
+        return Object.freeze({ getAccessToken: (scopes: readonly string[]) => auth.getAccessToken(scopes) });
       },
     },
     {

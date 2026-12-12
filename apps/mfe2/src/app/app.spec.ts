@@ -12,4 +12,15 @@ describe('mfe2', () => {
     await fixture.whenStable();
     expect(state.selectedCount()).toBe(0);
   });
+
+  it('shows the note typed into the input', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    const field = host.querySelector('input')!;
+    field.value = 'Ship on Friday';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(host.querySelector('[data-testid="selection-note"]')?.textContent).toBe('Ship on Friday');
+  });
 });

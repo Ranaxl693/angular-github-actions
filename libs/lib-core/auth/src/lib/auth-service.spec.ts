@@ -180,7 +180,7 @@ describe('AuthService', () => {
 
   it('starts a redirect when interaction is required', async () => {
     accounts = [account];
-    const error = new InteractionRequiredAuthError('interaction_required');
+    const error = new InteractionRequiredAuthError('interaction_required', 'test-correlation-id');
     acquireTokenSilent.mockReturnValue(throwError(() => error));
     const auth = TestBed.inject(AuthService);
     await expect(auth.getAccessToken(['api://x/read'])).rejects.toBe(error);
