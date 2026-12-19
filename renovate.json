@@ -3,6 +3,7 @@
   "extends": ["config:recommended"],
   "baseBranches": ["poc/renovate-security-bot"],
   "timezone": "Asia/Kolkata",
+  "schedule": ["before 9am"],
   "dependencyDashboard": true,
   "dependencyDashboardTitle": "🛡️ Security bot dashboard",
   "osvVulnerabilityAlerts": true,
@@ -18,7 +19,7 @@
     "enabled": true,
     "groupName": "security fixes",
     "labels": ["security", "bot"],
-    "schedule": ["at any time"],
+    "schedule": ["before 9am"],
     "prCreation": "immediate",
     "automerge": false,
     "commitMessagePrefix": "🐛 fix(deps):"
