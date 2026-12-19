@@ -1,6 +1,30 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ]
+  "extends": ["config:recommended"],
+  "baseBranches": ["poc/renovate-security-bot"],
+  "timezone": "Asia/Kolkata",
+  "schedule": ["before 9am"],
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "🛡️ Security bot dashboard",
+  "osvVulnerabilityAlerts": true,
+  "rangeStrategy": "bump",
+  "packageRules": [
+    {
+      "description": "Security-only mode: switch off ordinary version updates. Only vulnerability fixes (below) open PRs.",
+      "matchPackageNames": ["*"],
+      "enabled": false
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "groupName": "security fixes",
+    "labels": ["security", "bot"],
+    "schedule": ["before 9am"],
+    "prCreation": "immediate",
+    "automerge": false,
+    "commitMessagePrefix": "🐛 fix(deps):"
+  },
+  "lockFileMaintenance": {
+    "enabled": false
+  }
 }
