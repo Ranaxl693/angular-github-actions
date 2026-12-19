@@ -1,0 +1,64 @@
+name: Security Bot CI
+
+# Runs only on the PRs that Renovate opens for vulnerability fixes,
+# so security patches are checked and shipped on their own track,
+# never bundled with a feature release.
+on:
+  pull_request:
+    branches: [poc/renovate-security-bot]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+env:
+  NX_BASE: ${{ github.event.pull_request.base.sha }}
+  NX_HEAD: ${{ github.event.pull_request.head.sha }}
+  NX_CLOUD: 'false'
+  NX_DAEMON: 'false'
+
+jobs:
+  security-scan:
+    name: Security Scan (npm audit, stand-in for Checkmarx)
+    if: startsWith(github.head_ref, 'renovate/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # In the office pipeline, replace this step with the Checkmarx scan.
+      - name: Fail on high or critical vulnerabilities left after the fix
+        run: npm audit --audit-level=high
+
+  affected-checks:
+    name: Affected MFEs only (lint, test, build)
+    needs: security-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Which MFEs does this patch touch?
+        id: affected
+        run: |
+          set -euo pipefail
+          projects="$(npx nx show projects --affected --base="$NX_BASE" --head="$NX_HEAD" --sep=', ')"
+          echo "projects=${projects:-none}" >> "$GITHUB_OUTPUT"
+          {
+            echo "### 🐛 Security patch"
+            echo "Affected projects: **${projects:-none}**"
+            echo "Every other MFE is untouched and will not be rebuilt."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - run: npm run --silent lint:affected
+      - run: npm run --silent test:affected
+      - run: npm run --silent build:affected

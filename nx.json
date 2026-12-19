@@ -11,8 +11,6 @@
     "sharedGlobals": [
       "{workspaceRoot}/tsconfig.json",
       "{workspaceRoot}/angular.json",
-      "{workspaceRoot}/package.json",
-      "{workspaceRoot}/package-lock.json",
       "{workspaceRoot}/eslint.config.cjs",
       "{workspaceRoot}/tools/federation.config.mjs",
       "{workspaceRoot}/.nvmrc"
